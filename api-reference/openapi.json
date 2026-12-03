@@ -3927,7 +3927,7 @@
                             "properties": {
                               "couponType": {
                                 "type": "string",
-                                "description": "The type of coupon applied. Possible values include: free_shipping, percentage_discount, fixed_discount, fixed_rate_discount, free_product, custom.",
+                                "description": "The type of coupon applied. Possible values include: free_shipping, percentage_discount, fixed_discount, fixed_rate_discount, free_product, custom, gift_card.",
                                 "example": "percentage_discount"
                               },
                               "discountValue": {
@@ -4068,12 +4068,78 @@
                                     "example": "Enter the coupon code at checkout to apply the discount."
                                   }
                                 }
+                              },
+                              "giftCard": {
+                                "type": "object",
+                                "description": "The gift card the customer gets for redeeming this rule. Returned only when couponType is gift_card; it does not appear on other coupon types.",
+                                "properties": {
+                                  "productId": {
+                                    "type": "string",
+                                    "description": "The gift card catalog product ID.",
+                                    "example": "15377"
+                                  },
+                                  "sku": {
+                                    "type": "string",
+                                    "description": "The SKU of the gift card in the catalog.",
+                                    "example": "product_25e4d22493a881c279"
+                                  },
+                                  "productName": {
+                                    "type": "string",
+                                    "description": "The gift card's name.",
+                                    "example": "Ace Hardware"
+                                  },
+                                  "brandName": {
+                                    "type": "string",
+                                    "description": "The brand that issues the gift card.",
+                                    "example": "Ace Hardware"
+                                  },
+                                  "brandImageUrl": {
+                                    "type": "string",
+                                    "description": "URL of the brand's gift card image.",
+                                    "example": "https://static-assets.meritincentives.com/catalog/p/AEAceHEGC/AceHardware-978598.jpg"
+                                  },
+                                  "countryCode": {
+                                    "type": "string",
+                                    "description": "The country where the gift card can be used, as an ISO 3166-1 alpha-3 code.",
+                                    "example": "ARE"
+                                  },
+                                  "currencyCode": {
+                                    "type": "string",
+                                    "description": "The currency of the gift card's value, as an ISO 4217 code. This can differ from your store currency.",
+                                    "example": "AED"
+                                  },
+                                  "denomination": {
+                                    "type": "number",
+                                    "description": "The gift card's face value in currencyCode.",
+                                    "example": 50
+                                  },
+                                  "denominationType": {
+                                    "type": "string",
+                                    "description": "Whether the gift card comes in set values (FIXED) or any value within a range (OPEN).",
+                                    "example": "OPEN"
+                                  },
+                                  "validity": {
+                                    "type": "string",
+                                    "description": "How long the gift card stays valid after it is issued.",
+                                    "example": "12 Months"
+                                  },
+                                  "description": {
+                                    "type": ["string", "null"],
+                                    "description": "The brand's description of the gift card, as plain text with \\n line breaks. Can be null on rules last saved before this field was added; saving the rule again in the dashboard fills it.",
+                                    "example": "ACE has been the world's local home improvement store committed to delivering quality, friendly and helpful service."
+                                  },
+                                  "termsAndConditions": {
+                                    "type": ["string", "null"],
+                                    "description": "The gift card's terms and conditions, usually including how to use the card, as plain text with \\n line breaks. Can be null on rules last saved before this field was added; saving the rule again in the dashboard fills it.",
+                                    "example": "To use your card, simply go to any Ace Hardware Store within UAE and show this email on your screen or a print copy at the cashier\n1. Only redeemable at Ace Hardware stores in UAE\n2. Valid for 12 months from date of issuance"
+                                  }
+                                }
                               }
                             }
                           },
                           "image": {
                             "type": "string",
-                            "description": "A URL or file path for an image representing the redemption rule.",
+                            "description": "A URL or file path for an image representing the redemption rule. For a gift card rule with no image of its own, this is the gift card's brandImageUrl.",
                             "example": "https://s3.us-east-2.amazonaws.com/gameball.stg.uploads/uploads%2fClient_2933%2f936f65d8-e06d-4e28-b423-b5282999801bgameball.webp"
                           },
                           "creationDate": {
