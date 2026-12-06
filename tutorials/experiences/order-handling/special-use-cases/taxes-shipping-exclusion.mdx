@@ -75,6 +75,7 @@ This ensures Gameball calculates tax deductions accurately per product.
 | `totalShipping`      | Yes               | Used to deduct shipping from `totalPaid` and `totalPrice`. |
 | `totalTax`           | Yes               | Used to deduct taxes from `totalPaid` and `totalPrice`.    |
 | `lineItems[*].taxes` | If lineItems used | Must reflect the total tax for the quantity purchased.     |
+| `shippingTax`        | If shipping is taxed | The tax on `totalShipping`. Also include it in `totalTax`. |
 
 ### Example Scenario:
 
@@ -121,6 +122,42 @@ Let’s say a customer places this order:
 <Warning>
   Always send all tax and shipping values in your payload, Gameball will handle the exclusion internally. Do not modify your total values manually.
 </Warning>
+
+---
+
+### **3. shippingTax (Recommended if you charge tax on shipping)**
+
+- `totalShipping` is the shipping cost **before tax**.
+- `shippingTax` is the tax charged on that shipping cost. Include it in `totalTax` too.
+
+How the shipping tax earns points:
+
+- With taxes **not** excluded, the shipping tax earns points like product taxes.
+- With **taxes excluded**, the shipping tax earns no points. Shipping earns on `totalShipping` only.
+- With **shipping excluded**, shipping and its tax earn no points.
+
+If you don't send `shippingTax`, the shipping tax earns no points, even when taxes are not excluded.
+
+**Example:** a product of \$100 with \$15 tax, and shipping of \$20 before tax with \$3 tax on it. Total paid is \$138, so you send `totalShipping: 20` and `shippingTax: 3`.
+
+```json
+{
+  "totalPaid": 138,
+  "totalShipping": 20,
+  "totalTax": 18,
+  "shippingTax": 3,
+  "lineItems": [
+    { "productId": "P1", "price": 100, "quantity": 1, "taxes": 15 }
+  ]
+}
+```
+
+| Taxes excluded | Shipping excluded | Amount that earns points |
+| -------------- | ----------------- | ------------------------ |
+| No             | No                | \$138                    |
+| Yes            | No                | \$120                    |
+| No             | Yes               | \$115                    |
+| Yes            | Yes               | \$100                    |
 
 ---
 
