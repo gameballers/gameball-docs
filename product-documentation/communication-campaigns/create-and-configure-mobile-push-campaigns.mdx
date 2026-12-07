@@ -271,7 +271,13 @@ Gameball tracks what happens after you send a push:
 {/* TODO: confirm where these metrics appear in the dashboard (campaign details, campaigns list, or Messaging Performance). */}
 
 <Note>
-**SDK Required for Clicks and Dismissals**: Gameball tracks delivery itself, while the Gameball mobile SDK reports clicks and dismissals. Those numbers start filling in once your app is on the updated SDK. {/* TODO: confirm the minimum SDK version. */}
+**SDK Required for Clicks, Dismissals and Influenced Opens**: Gameball tracks delivery itself. The other metrics are reported by the Gameball mobile SDK in your app:
+
+- **Clicked**: SDK 3.3.0 or later (React Native 3.3.1) when your app reports push taps. From 4.1.0, the Android SDK detects taps automatically.
+- **Dismissed**: Android SDK 4.1.0 or later, when your app passes pushes to the SDK as they arrive. Dismissals aren't reported on iOS, Flutter, or React Native.
+- **Influenced opens**: SDK 4.1.0 or later. Android and iOS apps report them (iOS needs a Notification Service Extension); Flutter and React Native apps report them on Android only.
+
+See the push notifications guide for [iOS](/installation-guides/v4/ios/push-notifications), [Android](/installation-guides/v4/android/push-notifications), [Flutter](/installation-guides/v4/flutter/push-notifications), or [React Native](/installation-guides/v4/react-native/push-notifications).
 </Note>
 
 ---

@@ -167,6 +167,7 @@ Game campaigns can now open by themselves inside your mobile app, so customers r
 * Open the popup when the app opens, or when a custom event happens, with up to 10 conditions on the event's properties
 * Show it as a Fullscreen or Modal popup
 * Control how often it appears with the same rules as in-app messages: the repeat setting, minimum interval, cooldown and quiet hours
+* Needs the Gameball mobile SDK 4.1.0 or later in your iOS, Android, Flutter, or React Native app
 
 ***
 
@@ -182,7 +183,7 @@ A new **Notes** card on the customer profile gives your team a place to keep con
 
 ### [Track Every Push: Delivered, Clicked, Dismissed and Influenced Opens](/product-documentation/communication-campaigns/create-and-configure-mobile-push-campaigns#push-delivery-and-engagement-metrics)
 
-Gameball now tracks what happens after you send a push: whether it was delivered, whether customers clicked or dismissed it, and whether it led to an app open. Delivery is tracked by Gameball, while clicks and dismissals are reported by the Gameball mobile SDK, so those numbers start filling in once your app is on the updated SDK. Available on all plans.
+Gameball now tracks what happens after you send a push: whether it was delivered, whether customers clicked or dismissed it, and whether it led to an app open. Delivery is tracked by Gameball, while clicks, dismissals and influenced opens are reported by the Gameball mobile SDK: clicks from SDK 3.3.0, influenced opens from SDK 4.1.0, and dismissals from the Android SDK 4.1.0. Available on all plans.
 
 * **Delivered:** the share of pushes that went through out of all the pushes attempted. Temporary provider errors aren't counted as failures
 * **Clicked:** customers who tapped your push
