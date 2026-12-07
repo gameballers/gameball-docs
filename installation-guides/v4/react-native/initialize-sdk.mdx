@@ -51,7 +51,7 @@ Platform identifier (optional, set if you manage multiple platforms).
 </ParamField>
 
 <ParamField body="sessionToken" type="string">
-Session Token for secure authentication (enables automatic v4.1 endpoint routing).
+Session Token for secure authentication (enables automatic v4.1 endpoint routing). `initializeCustomer`, `sendEvent`, `logPurchase`, `showProfile` and `handlePushClick` replace it with the `sessionToken` they pass, or clear it when they pass none.
 </ParamField>
 
 <ParamField body="debug" type="boolean">
@@ -64,17 +64,9 @@ Turns on in-app messaging console logs, prefixed `[GameballIAM]`. Defaults to `_
 
 ## Using Async/Await
 
-`init` returns a promise. Keep it and await it before you identify the customer or start in-app messaging:
+`init` returns a promise. To await it before you identify the customer or start in-app messaging, keep the promise from the `init` call above instead of calling `init` again:
 
 ```typescript
-import { GameballApp, GameballConfig } from 'react-native-gameball';
-
-const config: GameballConfig = {
-  apiKey: 'your-api-key',
-  lang: 'en',
-  sessionToken: 'your-session-token',
-};
-
 export const gameballReady = GameballApp.getInstance()
   .init(config)
   .then(() => console.log('Gameball SDK initialized successfully'))

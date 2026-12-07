@@ -40,14 +40,6 @@ try {
   console.error('Error sending event:', error);
 }
 
-// With session token override
-try {
-  const success = await GameballApp.getInstance().sendEvent(event, undefined, 'customer-token');
-  console.log('Event sent with custom token');
-} catch (error) {
-  console.error('Error:', error);
-}
-
 // Using callbacks
 GameballApp.getInstance()
   .sendEvent(event, {

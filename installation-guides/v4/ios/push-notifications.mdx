@@ -1,7 +1,7 @@
 ---
 title: "How Do I Set Up Push Notifications in the iOS SDK (v4)?"
 sidebarTitle: "Push Notifications"
-description: "Register Firebase or Huawei push tokens, report taps on Gameball notifications, and report influenced opens"
+description: "Register Firebase or Huawei push tokens, report clicks on Gameball notifications, and report influenced opens"
 ---
 
 # Implement Push Notifications
@@ -17,7 +17,7 @@ Use your push provider to fetch a device token, register it with Gameball using 
   <Card title="App Responsibilities" icon="mobile">
     • Request notification permission\
     • Fetch the provider token and register it with `initializeCustomer`\
-    • Report taps with `handlePushClick`\
+    • Report clicks with `handlePushClick`\
     • Route deep links from notifications
   </Card>
   <Card title="Backend + Dashboard Responsibilities" icon="settings">
@@ -108,9 +108,9 @@ AGCPush.getInstance().getToken { token, error in
 
 ---
 
-## Step 3: Report Notification Taps
+## Step 3: Report Notification Clicks
 
-Report taps on Gameball notifications so their campaign clicks are counted. Call `handlePushClick(_:completion:sessionToken:)` from your notification tap handler with the notification's payload. It returns `true` for a Gameball notification.
+Report clicks (taps) on Gameball notifications so they're counted in the campaign's metrics. Call `handlePushClick(_:completion:sessionToken:)` from your notification tap handler with the notification's payload. It returns `true` for a Gameball notification.
 
 <Warning>
 Call it only from the tap handler, `userNotificationCenter(_:didReceive:withCompletionHandler:)`, not when a notification arrives. Calling it on arrival counts every delivery as a click.
@@ -163,15 +163,7 @@ An influenced open is an app open within 30 minutes of a Gameball push the custo
     In Xcode, add a **Notification Service Extension** target and add the `Gameball` package to it. Then enable the same **App Group** on the app target and the extension target (**Signing & Capabilities → App Groups**).
   </Step>
   <Step title="Pass the App Group to the SDK">
-    In your app, add the App Group to your configuration:
-
-    ```swift
-    let config = GameballConfig(
-        apiKey: "your-api-key",
-        lang: "en",
-        appGroup: "group.com.example.app"
-    )
-    ```
+    Add `appGroup: "group.com.example.app"` to the `GameballConfig` you already pass to `init` ([Initialize the SDK](/installation-guides/v4/ios/initialize-sdk)), using the App Group from the previous step.
   </Step>
   <Step title="Record each push in the extension">
     Call `GameballApp.handlePushReceived(_:appGroup:)` with the same App Group, then hand the notification back as usual. It never changes or delays the notification.

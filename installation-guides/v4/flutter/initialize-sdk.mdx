@@ -64,42 +64,6 @@ Session Token for secure authentication (enables automatic v4.1 endpoint routing
 - API key is required (cannot be null)
 - Language is required (cannot be null)
 
-## Example
-
-```dart
-import 'package:flutter/material.dart';
-import 'package:gameball_sdk/gameball_sdk.dart';
-import 'package:gameball_sdk/models/requests/gameball_config.dart';
-
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-
-  // Initialize Gameball SDK
-  final config = GameballConfigBuilder()
-      .apiKey("gb_live_xxxxxxxxxxxxxxxx")
-      .lang("en")
-      .platform("flutter")
-      .shop("myshop")
-      .sessionToken("your-session-token")  // Optional
-      .build();
-
-  final gameballApp = GameballApp.getInstance();
-  gameballApp.init(config);
-
-  runApp(MyApp());
-}
-
-class MyApp extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Gameball Demo',
-      home: HomeScreen(),
-    );
-  }
-}
-```
-
 <Tip>
 Call `init()` before running your app to ensure the SDK is ready when your app starts.
 </Tip>

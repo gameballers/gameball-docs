@@ -111,36 +111,20 @@ Below are all supported fields of GameballConfig.
 
 ### Using Session Token (v4.1 Routing)
 
-```swift
-let config = GameballConfig(
-    apiKey: "your-api-key",
-    lang: "en",
-    sessionToken: "your-session-token"
-)
-
-GameballApp.getInstance().`init`(config: config)
-```
+Add `sessionToken: "your-session-token"` to the `GameballConfig` from step 1. See [`sessionToken`](#2-configuration-parameters) for how later calls replace or clear it.
 
 ---
 
 ## 5. Environment-Specific Configuration (Recommended)
 
-Use your **test key** during development and **live key** in production.
+Use your **test key** during development and **live key** in production. Pick the key by build configuration, and pass it as `apiKey` in the `GameballConfig` from step 1:
 
 ```swift
 #if DEBUG
-let config = GameballConfig(
-    apiKey: "gb_test_xxxxxxxxx",
-    lang: "en"
-)
+let apiKey = "gb_test_xxxxxxxxx"
 #else
-let config = GameballConfig(
-    apiKey: "gb_live_xxxxxxxxx",
-    lang: "en"
-)
+let apiKey = "gb_live_xxxxxxxxx"
 #endif
-
-GameballApp.getInstance().`init`(config: config)
 ```
 
 ---

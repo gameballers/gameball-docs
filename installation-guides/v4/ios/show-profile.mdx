@@ -20,9 +20,7 @@ Use this when the customer taps **Rewards**, **My Points**, **Loyalty**, or any 
   </div>
 </div>
 
-<CodeGroup>
-
-```swift Swift
+```swift
 import Gameball
 
 let request = ShowProfileRequest(
@@ -31,19 +29,6 @@ let request = ShowProfileRequest(
 
 GameballApp.getInstance().showProfile(request, presentationStyle: .fullScreen)
 ```
-
-
-```swift Swift (With Session Token)
-let request = ShowProfileRequest(customerId: "customer-123")
-
-GameballApp.getInstance().showProfile(
-    request,
-    presentationStyle: .fullScreen,
-    sessionToken: "customer-token"
-)
-```
-
-</CodeGroup>
 
 `showProfile` presents the widget itself and returns nothing; there is no completion handler.
 

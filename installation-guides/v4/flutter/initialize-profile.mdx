@@ -44,11 +44,6 @@ gameballApp.initializeCustomer(request, (response, error) {
     print("Error: $error");
   }
 });
-
-// With session token override
-gameballApp.initializeCustomer(request, (response, error) {
-  // Handle response
-}, sessionToken: "customer-token");
 ```
 
 ## Request Parameters

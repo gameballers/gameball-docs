@@ -19,7 +19,7 @@ This guide helps you upgrade from Gameball React Native SDK v4.0.x or v3 to v4.1
 - **Game Campaigns**: a game campaign launched as an App Popup arrives with your in-app messages and opens on its own trigger. If you already mount `<GameballInAppMessages />` and call `startInAppMessaging`, there is nothing to integrate. See [Game Campaigns](/installation-guides/v4/react-native/in-app-messaging#game-campaigns)
 - **Any Conditions**: a campaign set to match any of its event conditions shows when one of them matches. Such campaigns were skipped before
 - **Influenced Opens (Android)**: call `handlePushReceived(payload, sentTime?)` from RNFirebase's `setBackgroundMessageHandler` and `onMessage`, and the SDK reports the app opens a push led to without a tap. See [Report Influenced Opens](/installation-guides/v4/react-native/push-notifications#report-influenced-opens)
-- **Push Taps Counted Once**: `handlePushClick` counts each tap once per app run, even when you hand it over before calling `init`. Keep calling it from your tap handlers. See [Track Push Taps](/installation-guides/v4/react-native/push-notifications#track-push-taps)
+- **Push Taps Counted Once**: `handlePushClick` counts each tap once per app run, even when you hand it over before calling `init`. Keep calling it from your tap handlers. See [Track Push Clicks](/installation-guides/v4/react-native/push-notifications#track-push-clicks)
 
 ### Fixes in v4.1.0
 

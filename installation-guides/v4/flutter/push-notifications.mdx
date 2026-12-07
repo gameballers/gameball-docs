@@ -1,12 +1,12 @@
 ---
 title: "How Do I Set Up Push Notifications in the Flutter SDK (v4)?"
 sidebarTitle: "Push Notifications"
-description: "Register device tokens for Firebase or Huawei, report taps on Gameball pushes, and report influenced opens"
+description: "Register device tokens for Firebase or Huawei, report clicks on Gameball pushes, and report influenced opens"
 ---
 
 # Push Notifications
 
-Gameball Flutter SDK registers push tokens for **Firebase** and **Huawei** devices, reports taps on Gameball notifications, and reports the app opens a Gameball notification led to. Pass the token and provider when initializing the customer.
+Gameball Flutter SDK registers push tokens for **Firebase** and **Huawei** devices, reports clicks on Gameball notifications, and reports the app opens a Gameball notification led to. Pass the token and provider when initializing the customer.
 
 ## Register the Push Token
 
@@ -58,21 +58,7 @@ FirebaseMessaging.instance.onTokenRefresh.listen((token) {
 
 ## Huawei Devices
 
-```dart
-import 'package:gameball_sdk/gameball_sdk.dart';
-import 'package:gameball_sdk/models/enums/push_provider.dart';
-import 'package:gameball_sdk/models/requests/initialize_customer_request.dart';
-
-final huaweiRequest = InitializeCustomerRequestBuilder()
-    .customerId("customer-123")
-    .deviceToken(hmsToken)
-    .pushProvider(PushProvider.huawei)
-    .build();
-
-GameballApp.getInstance().initializeCustomer(huaweiRequest, (res, err) {
-  // Handle response
-});
-```
+On Huawei devices without Google Play Services, register the Push Kit token the same way as in [Register the Push Token](#register-the-push-token), with `PushProvider.huawei`.
 
 <Tip>
 Call `initializeCustomer` after login/registration with the latest token to keep notifications working across devices.
@@ -82,9 +68,9 @@ Call `initializeCustomer` after login/registration with the latest token to keep
 Registering a new token adds it to the customer's devices. Tokens registered earlier keep receiving notifications until Firebase or Huawei reports them as invalid. Gameball has no way to remove a token, so a device keeps receiving the customer's notifications after the customer logs out.
 </Note>
 
-## Track Push Taps
+## Track Push Clicks
 
-Report taps on Gameball notifications so campaign clicks are counted. After [initializing the SDK](/installation-guides/v4/flutter/initialize-sdk), call `handlePushClick` with the notification's data from both Firebase Messaging tap handlers:
+Report clicks (taps) on Gameball notifications so they're counted in the campaign's metrics. After [initializing the SDK](/installation-guides/v4/flutter/initialize-sdk), call `handlePushClick` with the notification's data from both Firebase Messaging tap handlers:
 
 ```dart
 import 'package:firebase_messaging/firebase_messaging.dart';

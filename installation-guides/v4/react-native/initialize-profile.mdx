@@ -53,14 +53,6 @@ try {
   console.error('Error:', error.message);
 }
 
-// With session token override
-try {
-  const response = await GameballApp.getInstance().initializeCustomer(request, undefined, 'customer-token');
-  console.log('Customer initialized with custom token');
-} catch (error) {
-  console.error('Error:', error.message);
-}
-
 // Using callbacks (backward compatibility)
 GameballApp.getInstance()
   .initializeCustomer(request, {

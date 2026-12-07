@@ -14,7 +14,7 @@ This guide helps you upgrade Gameball Android SDK v4.0.x or v3 to v4.1.0, and mi
 
 ### New in v4.1.0
 
-- **Automatic Push Tap Tracking**: taps on Gameball pushes are reported with no code once `init` runs in `Application.onCreate`. `handlePushClick(intent)` covers an Activity that isn't a `ComponentActivity` and receives taps in `onNewIntent`. See [Track Push Taps](/installation-guides/v4/android/push-notifications#track-push-taps)
+- **Automatic Push Tap Tracking**: taps on Gameball pushes are reported with no code once `init` runs in `Application.onCreate`. `handlePushClick(intent)` covers an Activity that isn't a `ComponentActivity` and receives taps in `onNewIntent`. See [Track Push Clicks](/installation-guides/v4/android/push-notifications#track-push-clicks)
 - **Swipe-Aways and Influenced Opens**: `handlePushIntent(intent)`, called first in your `FirebaseMessagingService.handleIntent`, reports Gameball pushes the customer swipes away and app opens a push led to without a tap. See [Push Notifications](/installation-guides/v4/android/push-notifications)
 - **Game Campaigns**: game campaigns launched as an App Popup open through in-app messaging, with nothing extra to integrate. See [Game Campaigns](/installation-guides/v4/android/in-app-messaging#game-campaigns)
 - **Any Conditions**: campaigns set to match any one of their conditions now show, and **Greater than**, **Less than**, and **Between** conditions are applied

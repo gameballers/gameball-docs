@@ -1,12 +1,12 @@
 ---
 title: "How Do I Set Up Push Notifications in the React Native SDK (v4)?"
 sidebarTitle: "Push Notifications"
-description: "Register Firebase or Huawei push tokens, report taps on Gameball pushes, and report the app opens they lead to"
+description: "Register Firebase or Huawei push tokens, report clicks on Gameball pushes, and report the app opens they lead to"
 ---
 
 # Push Notifications
 
-Gameball React Native SDK supports registering push tokens for **Firebase** and **Huawei** devices. Pass the token and provider when initializing the customer. With Firebase, the SDK can also report taps on Gameball pushes and, on Android, the app opens a push led to without a tap.
+Gameball React Native SDK supports registering push tokens for **Firebase** and **Huawei** devices. Pass the token and provider when initializing the customer. With Firebase, the SDK can also report clicks on Gameball pushes and, on Android, the app opens a push led to without a tap.
 
 ## Register the Push Token
 
@@ -46,15 +46,7 @@ messaging().onTokenRefresh(async (token) => {
 
 ## Huawei Devices
 
-```typescript
-import { GameballApp, PushProvider } from 'react-native-gameball';
-
-await GameballApp.getInstance().initializeCustomer({
-  customerId: 'customer-123',
-  deviceToken: hmsToken,
-  pushProvider: PushProvider.huawei,
-});
-```
+On Huawei devices without Google Play Services, register the Push Kit token the same way as in [Register the Push Token](#register-the-push-token), with `PushProvider.huawei`.
 
 <Tip>
 Call `initializeCustomer` after login/registration with the latest token to keep notifications working.
@@ -64,9 +56,9 @@ Call `initializeCustomer` after login/registration with the latest token to keep
 Registering a new token adds it to the customer's devices. Tokens registered earlier keep receiving notifications until Firebase or Huawei reports them as invalid. Gameball has no way to remove a token, so a device keeps receiving the customer's notifications after the customer logs out.
 </Note>
 
-## Track Push Taps
+## Track Push Clicks
 
-Report taps on Gameball pushes so their clicks are counted. Call `handlePushClick` with the notification's data from both of your tap handlers:
+Report clicks (taps) on Gameball pushes so they're counted in the campaign's metrics. Call `handlePushClick` with the notification's data from both of your tap handlers:
 
 ```typescript
 import messaging from '@react-native-firebase/messaging';

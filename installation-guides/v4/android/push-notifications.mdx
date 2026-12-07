@@ -1,12 +1,41 @@
 ---
 title: "How Do I Set Up Push Notifications in the Android SDK (v4)?"
 sidebarTitle: "Push Notifications"
-description: "Set up Firebase or Huawei push notifications and track taps on Gameball pushes"
+description: "Set up Firebase or Huawei push notifications and track clicks on Gameball pushes"
 ---
 
 Gameball supports Firebase Cloud Messaging (FCM) and Huawei Push Kit, enabling you to deliver timely updates about rewards, achievements, and promotional messages to customers.
 
-Push notifications help drive engagement by notifying users when they earn points, complete challenges, or receive new rewards. From SDK 4.1.0, the SDK reports taps on Gameball pushes automatically, and it can also report swipe-aways and influenced opens.
+Push notifications help drive engagement by notifying users when they earn points, complete challenges, or receive new rewards. From SDK 4.1.0, the SDK reports clicks on Gameball pushes automatically, and it can also report swipe-aways and influenced opens.
+
+---
+
+## Track Push Clicks
+
+From SDK 4.1.0, clicks (taps) on Gameball pushes are detected and reported automatically, so campaign clicks are counted with no code. Detection starts in `init`, so [initialize the SDK](/installation-guides/v4/android/initialize-sdk) in `Application.onCreate` to catch the tap that cold-starts your app.
+
+The SDK checks the intent that starts each Activity, and every intent a `ComponentActivity` (including `AppCompatActivity`) receives in `onNewIntent`. A tap counts once, even if it reaches the SDK twice, for example through a splash screen that passes its extras on. Reopening the app from Recents and rotating the screen aren't taps.
+
+If an Activity that isn't a `ComponentActivity` receives taps in `onNewIntent`, pass the intent on:
+
+```kotlin
+override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    GameballApp.getInstance(this).handlePushClick(intent)
+}
+```
+
+<Warning>
+  Call `handlePushClick(intent)` only with an intent that opens an Activity. Don't call it when a push arrives, or the arrival counts as a tap.
+</Warning>
+
+<Tip>
+  If your app shows a Gameball push itself, for example while it's in the foreground, put the push's data in the extras of the intent the notification opens. The SDK detects the tap from those extras.
+</Tip>
+
+<Note>
+  **Upgrading from 3.3.0–4.0.0?** `handlePushClick(payload, callback, sessionToken)`, called from your own tap handler, is deprecated. It still works, and a tap reported both ways counts once, so you can remove it whenever it suits you.
+</Note>
 
 ---
 
@@ -49,13 +78,6 @@ FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
             customerRequest,
             callback
         )
-
-        // With session token override
-        GameballApp.getInstance(context).initializeCustomer(
-            customerRequest,
-            callback,
-            sessionToken = "customer-token"
-        )
     }
 }
 ```
@@ -79,7 +101,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         val title = remoteMessage.notification?.title
         val body = remoteMessage.notification?.body
 
-        // Your own display; keep the message data for tap tracking (see Track Push Taps)
+        // Your own display; keep the message data for click tracking (see Track Push Clicks)
         showNotification(title, body, remoteMessage.data)
     }
 
@@ -119,17 +141,12 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
 
 ### 4. (Optional) Report Swipe-Aways and Influenced Opens
 
-Requires SDK 4.1.0. Let the SDK see Gameball pushes as they arrive: call `handlePushIntent` first in your service's `handleIntent`, and skip `super.handleIntent` when it returns `true`.
+Requires SDK 4.1.0. Let the SDK see Gameball pushes as they arrive: add this override to the `MyFirebaseMessagingService` from step 3. It calls `handlePushIntent` first and skips `super.handleIntent` when it returns `true`.
 
 ```kotlin
-class MyFirebaseMessagingService : FirebaseMessagingService() {
-
-    override fun handleIntent(intent: Intent) {
-        if (GameballApp.getInstance(this).handlePushIntent(intent)) return
-        super.handleIntent(intent)
-    }
-
-    // onMessageReceived and onNewToken stay as they are
+override fun handleIntent(intent: Intent) {
+    if (GameballApp.getInstance(this).handlePushIntent(intent)) return
+    super.handleIntent(intent)
 }
 ```
 
@@ -198,35 +215,6 @@ object : HmsMessageService() {
 
   •	Push Kit Codelab: https://developer.huawei.com/consumer/en/codelab/HMSPushKit/index.html#0
 </Info>
-
----
-
-## Track Push Taps
-
-From SDK 4.1.0, taps on Gameball pushes are detected and reported automatically, so campaign clicks are counted with no code. Detection starts in `init`, so [initialize the SDK](/installation-guides/v4/android/initialize-sdk) in `Application.onCreate` to catch the tap that cold-starts your app.
-
-The SDK checks the intent that starts each Activity, and every intent a `ComponentActivity` (including `AppCompatActivity`) receives in `onNewIntent`. A tap counts once, even if it reaches the SDK twice, for example through a splash screen that passes its extras on. Reopening the app from Recents and rotating the screen aren't taps.
-
-If an Activity that isn't a `ComponentActivity` receives taps in `onNewIntent`, pass the intent on:
-
-```kotlin
-override fun onNewIntent(intent: Intent) {
-    super.onNewIntent(intent)
-    GameballApp.getInstance(this).handlePushClick(intent)
-}
-```
-
-<Warning>
-  Call `handlePushClick(intent)` only with an intent that opens an Activity. Don't call it when a push arrives, or the arrival counts as a tap.
-</Warning>
-
-<Tip>
-  If your app shows a Gameball push itself, for example while it's in the foreground, put the push's data in the extras of the intent the notification opens. The SDK detects the tap from those extras.
-</Tip>
-
-<Note>
-  **Upgrading from 3.3.0–4.0.0?** `handlePushClick(payload, callback, sessionToken)`, called from your own tap handler, is deprecated. It still works, and a tap reported both ways counts once, so you can remove it whenever it suits you.
-</Note>
 
 ---
 

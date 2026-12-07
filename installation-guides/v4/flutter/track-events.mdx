@@ -38,11 +38,6 @@ gameballApp.sendEvent(event, (success, error) {
     print("Error sending event: $error");
   }
 });
-
-// With session token override
-gameballApp.sendEvent(event, (success, error) {
-  // Handle response
-}, sessionToken: "customer-token");
 ```
 
 ## Event Parameters

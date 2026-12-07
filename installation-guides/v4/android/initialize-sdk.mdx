@@ -63,7 +63,7 @@ public class MyApplication extends Application {
 </CodeGroup>
 
 <Note>
-Initialize the SDK in `Application.onCreate`. From SDK 4.1.0, push tap detection starts in `init`, so this is how the SDK sees the tap that cold-starts your app. See [Track Push Taps](/installation-guides/v4/android/push-notifications#track-push-taps).
+Initialize the SDK in `Application.onCreate`. From SDK 4.1.0, push tap detection starts in `init`, so this is how the SDK sees the tap that cold-starts your app. See [Track Push Clicks](/installation-guides/v4/android/push-notifications#track-push-clicks).
 </Note>
 
 <Tip>
@@ -113,26 +113,13 @@ If either is missing, initialization will fail and API calls will not succeed.
 
 ## Environment Configuration (Test vs Production)
 
-You can switch between Test and Production keys based on your build type:
+Pick the key by build type, and pass it to `.apiKey(apiKey)` in the configuration above:
 
 ```kotlin
-class MyApplication : Application() {
-    override fun onCreate() {
-        super.onCreate()
-
-        val apiKey = if (BuildConfig.DEBUG) {
-            "gb_test_your-key"      // Test key
-        } else {
-            "gb_live_your-key"      // Production key
-        }
-
-        val config = GameballConfig.builder()
-            .apiKey(apiKey)
-            .lang("en")
-            .build()
-
-        GameballApp.getInstance(this).init(config)
-    }
+val apiKey = if (BuildConfig.DEBUG) {
+    "gb_test_your-key"      // Test key
+} else {
+    "gb_live_your-key"      // Production key
 }
 ```
 
