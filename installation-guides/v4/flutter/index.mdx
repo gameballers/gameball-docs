@@ -1,22 +1,22 @@
 ---
 title: "Flutter SDK Integration (v4)"
 sidebarTitle: "Overview"
-description: "Complete guide to integrate Gameball with your Flutter application using SDK v4.0.0"
+description: "Complete guide to integrate Gameball with your Flutter application using SDK v4.1.0"
 ---
 
-# Gameball Flutter SDK — v4.0.0
+# Gameball Flutter SDK — v4.1.0
 
-This documentation is tailored to **Gameball Flutter SDK v4.0.0**. Use these pages as a versioned SDK reference for teams embedding Gameball into their Flutter applications.
+This documentation is tailored to **Gameball Flutter SDK v4.1.0**. Use these pages as a versioned SDK reference for teams embedding Gameball into their Flutter applications.
 
 <Info>
-  SDK v4.0.0 adds in-app messaging and purchase logging, and raises the minimum versions to iOS 15.0 and Android API 24. Every v3.x call keeps its signature and behavior.
+  SDK v4.1.0 adds game campaigns to in-app messaging, campaigns that match any of their conditions, and reporting of the app opens a Gameball push led to (Android). It has no breaking changes. SDK v4.0.0 added in-app messaging and purchase logging, and raised the minimum versions to iOS 15.0 and Android API 24. Every v3.x call keeps its signature and behavior.
 </Info>
 
 ## Integration Guide
 
 <CardGroup cols={2}>
   <Card title="Getting Started" icon="rocket" href="/installation-guides/v4/flutter/getting-started">
-    Install the Gameball Flutter SDK v4.0.0 and set up your project
+    Install the Gameball Flutter SDK v4.1.0 and set up your project
   </Card>
 
   <Card title="Initialize SDK" icon="play" href="/installation-guides/v4/flutter/initialize-sdk">
@@ -35,8 +35,16 @@ This documentation is tailored to **Gameball Flutter SDK v4.0.0**. Use these pag
     Display the customer profile widget with rewards and leaderboard
   </Card>
 
+  <Card title="Track Referrals" icon="users" href="/installation-guides/v4/flutter/track-referrals">
+    Pass referral codes from your deep links when customers register
+  </Card>
+
+  <Card title="Push Notifications" icon="bell" href="/installation-guides/v4/flutter/push-notifications">
+    Register push tokens and report taps on Gameball pushes
+  </Card>
+
   <Card title="In-App Messaging" icon="comment-dots" href="/installation-guides/v4/flutter/in-app-messaging">
-    Display dashboard in-app campaigns in your app
+    Display dashboard in-app campaigns and game campaigns in your app
   </Card>
 
   <Card title="Go-Live Checklist" icon="check" href="/installation-guides/v4/flutter/go-live-checklist">
@@ -44,7 +52,7 @@ This documentation is tailored to **Gameball Flutter SDK v4.0.0**. Use these pag
   </Card>
 
   <Card title="Migration Notes" icon="arrow-right" href="/installation-guides/v4/flutter/migration-notes">
-    Upgrade from v3 to v4.0.0, or migrate from v2
+    Upgrade from v4.0.x or v3 to v4.1.0, or migrate from v2
   </Card>
 </CardGroup>
 

@@ -19,9 +19,8 @@ Use the Gameball profile widget to show customers their **points, rewards, tiers
 Create a `ShowProfileRequest` and call `showProfile` from `GameballApp`.
 
 <div className="security-banner">
-  <div className="security-banner-icon">🔒</div>
   <div className="security-banner-content">
-    <strong>Secure API Access:</strong> To benefit from v4.1 secure API endpoints, pass the <code>sessionToken</code> parameter when showing the profile widget (required in upcoming SDK v4). This enables automatic routing to v4.1 secure endpoints. <a href="/api-reference/introduction-v4.1">Learn more about v4.1 →</a>
+    <strong>Secure API Access:</strong> To benefit from v4.1 secure API endpoints, pass the <code>sessionToken</code> parameter when showing the profile widget. This enables automatic routing to v4.1 secure endpoints. <a href="/api-reference/introduction-v4.1">Learn more about v4.1 →</a>
   </div>
 </div>
 
@@ -72,11 +71,11 @@ GameballApp.getInstance(this).showProfile(
 </ParamField>
 
 <ParamField body="hideNavigation" type="boolean">
-  Hides the widget navigation bar when set to `true`. Defaults to `false`.
+  Hides the widget navigation bar when set to `true`. When you don't set it, the widget's own default applies.
 </ParamField>
 
 <ParamField body="showCloseButton" type="boolean">
-  Shows a close button within the widget when set to `true`. Defaults to `false`.
+  Shows a close button within the widget. Defaults to `true`; set it to `false` to hide the button.
 </ParamField>
 
 <ParamField body="closeButtonColor" type="string">
@@ -85,7 +84,7 @@ GameballApp.getInstance(this).showProfile(
 </ParamField>
 
 <ParamField body="sessionToken" type="string">
-  Optional session token to override the global token for this specific request. Required in upcoming SDK v4.
+  Optional session token for this request. The token you pass replaces the stored session token, and a call without one clears it. If you use session tokens, pass the token on every call.
 </ParamField>
 
 <ParamField body="mobile" type="string">
@@ -97,11 +96,15 @@ GameballApp.getInstance(this).showProfile(
 </ParamField>
 
 <ParamField body="externalLinkCallback" type="Callback<String>">
-  Handler for links the widget tags with `gbExternalBrowser=true`. When provided, the link is delegated to your app; otherwise the SDK opens it in the system browser.
+  Receives links to non-Gameball sites so you can open them your own way. Links the widget tags with `gbExternalBrowser=true` always open in the system browser. Without a callback, every external link opens in the system browser.
 </ParamField>
 
 <ParamField body="widgetEventCallback" type="Callback<Map<String, Object>>">
   Receives events the widget posts, such as game completion.
+</ParamField>
+
+<ParamField body="lang" type="string">
+  Language code for this presentation only, for example `"ar"`. See [Widget Language](#widget-language).
 </ParamField>
 
 ### Validation Rules
@@ -167,7 +170,7 @@ val profileRequest = ShowProfileRequest.builder()
 
 ### Handle External Links
 
-Links the widget tags with `gbExternalBrowser=true` open in the system browser by default. Provide an `externalLinkCallback` to handle them yourself instead (for example, to open an in-app browser or route to a custom screen):
+Links to Gameball pages load inside the widget, and links to other sites open in the system browser by default. Provide an `externalLinkCallback` to handle those links yourself instead (for example, to open an in-app browser or route to a custom screen):
 
 ```kotlin
 val profileRequest = ShowProfileRequest.builder()
@@ -186,7 +189,7 @@ val profileRequest = ShowProfileRequest.builder()
 ```
 
 <Note>
-  When `externalLinkCallback` is set, the SDK delegates the link to your app and does not open the system browser.
+  Links the widget tags with `gbExternalBrowser=true` always open in the system browser, even when you set `externalLinkCallback`.
 </Note>
 
 ### Channel Merging
@@ -202,6 +205,29 @@ val profileRequest = ShowProfileRequest.builder()
 
 GameballApp.getInstance(this).showProfile(this, profileRequest)
 ```
+
+### Widget Language
+
+Pass `lang` to present one widget in a specific language:
+
+```kotlin
+val profileRequest = ShowProfileRequest.builder()
+    .customerId("customer-123")
+    .lang("ar")
+    .build()
+
+GameballApp.getInstance(this).showProfile(this, profileRequest)
+```
+
+Without `lang`, the widget uses the customer's preferred language, then the SDK's global language, then the device language.
+
+To change the SDK's global language without calling `init` again, call `setLanguage`. It also becomes the customer's preferred language, and the SDK updates it on the profile of the most recently initialized customer:
+
+```kotlin
+GameballApp.getInstance(this).setLanguage("ar")
+```
+
+Supported codes are `en`, `ar`, `fr`, `es`, `de`, `pt`, `pl`, `it`, `hu`, `zh-tw`, `nl`, `sv`, `no`, `dk`, and `ja`, in any letter case. Any other code, including regional variants such as `ar-EG`, falls back to `en`.
 
 ---
 
@@ -289,22 +315,7 @@ class MainActivity : AppCompatActivity() {
           .customerId("customer-123")
           .build()
 
-      GameballApp.getInstance(this).showProfile(
-          profileRequest,
-          object : Callback<Boolean> {
-              override fun onSuccess(success: Boolean) {
-                  // Profile displayed
-              }
-
-              override fun onError(error: Throwable) {
-                  Toast.makeText(
-                      this@MainActivity,
-                      "Error: ${error.message}",
-                      Toast.LENGTH_SHORT
-                  ).show()
-              }
-          }
-      )
+      GameballApp.getInstance(this).showProfile(this, profileRequest)
   }
 }
 ```
@@ -328,24 +339,7 @@ public class MainActivity extends AppCompatActivity {
             .customerId("customer-123")
             .build();
 
-        GameballApp.getInstance(this).showProfile(
-            profileRequest,
-            new Callback<Boolean>() {
-                @Override
-                public void onSuccess(Boolean success) {
-                    // Profile displayed
-                }
-
-                @Override
-                public void onError(Throwable error) {
-                    Toast.makeText(
-                        MainActivity.this,
-                        "Error: " + error.getMessage(),
-                        Toast.LENGTH_SHORT
-                    ).show();
-                }
-            }
-        );
+        GameballApp.getInstance(this).showProfile(this, profileRequest);
     }
 }
 ```
@@ -364,7 +358,7 @@ bottomNavigationView.setOnItemSelectedListener { item ->
                 .customerId(getCurrentCustomerId())
                 .build()
 
-            GameballApp.getInstance(this).showProfile(profileRequest, callback)
+            GameballApp.getInstance(this).showProfile(this, profileRequest)
             true
         }
         else -> false
@@ -410,9 +404,6 @@ The profile widget typically includes:
   </Step>
   <Step title="Use Deep Linking">
     Use the `openDetail` parameter to open specific sections based on context (for example, after checkout, open the rewards section).
-  </Step>
-  <Step title="Handle Errors Gracefully">
-    Always implement the error callback to show friendly messages if the widget fails to load (for example, due to network issues).
   </Step>
 </Steps>
 

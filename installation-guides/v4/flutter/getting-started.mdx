@@ -1,7 +1,7 @@
 ---
 title: "How Do I Get Started with the Flutter SDK (v4)?"
 sidebarTitle: "Getting Started"
-description: "Install Gameball Flutter SDK v4.0.0"
+description: "Install Gameball Flutter SDK v4.1.0"
 ---
 
 # Getting Started
@@ -17,19 +17,29 @@ description: "Install Gameball Flutter SDK v4.0.0"
 **Upgrading from v3?** Version 4.0.0 raises the minimum versions to iOS 15.0 and Android API 24. Every v3 call works unchanged. See [Migration Notes](/installation-guides/v4/flutter/migration-notes).
 </Note>
 
+<Note>
+The package accepts older Flutter and Dart versions, and `pub` then resolves older dependency versions. A fresh `flutter pub get` with current dependencies needs Flutter 3.44+ and Dart 3.12+.
+</Note>
+
 ## Install the SDK
 
 Add the dependency to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  gameball_sdk: ^4.0.0
+  gameball_sdk: ^4.1.0
 ```
 
 Then run:
 
 ```bash
 flutter pub get
+```
+
+Or add it from the command line:
+
+```bash
+flutter pub add gameball_sdk
 ```
 
 ## iOS Setup
@@ -54,19 +64,12 @@ After updating the Podfile, run `pod install` to ensure all iOS dependencies are
 
 ## Android Setup
 
-Ensure `INTERNET` permission is declared in `AndroidManifest.xml`:
-
-```xml
-<uses-permission android:name="android.permission.INTERNET" />
-```
-
 Your `android/app/build.gradle` should have minimum SDK version 24:
 
 ```gradle
 android {
     defaultConfig {
         minSdkVersion 24
-        targetSdkVersion 34
     }
 }
 ```
@@ -119,23 +122,17 @@ If there are no import errors, you're ready to initialize the SDK!
 **Solutions:**
 - Clean gradle cache: `cd android && ./gradlew clean`
 - Verify minimum SDK version is 24 in `build.gradle`
-- Check React Native version compatibility
+- Check that your Flutter and Dart versions meet the [requirements](#requirements)
 </Accordion>
 </AccordionGroup>
 
 ### Debug Logging
 
-Enable Flutter's debug logging to see detailed SDK operation logs:
+SDK logs appear in the `flutter run` or `flutter logs` output.
 
-```bash
-flutter run --verbose
-```
+In-app messaging logs are prefixed `[GameballIAM]`. They're on in debug builds; to turn them on in a release build while you reproduce an issue, set `gameballInAppMessagingLogging = true` before `startInAppMessaging`. See [In-App Messaging](/installation-guides/v4/flutter/in-app-messaging#logging-and-troubleshooting).
 
-<Tip>
-For verbose logging during development, run your app with the `--verbose` flag to see detailed SDK logs and network operations.
-</Tip>
-
-In-app messaging logs separately, prefixed `[GameballIAM]`. See [In-App Messaging](/installation-guides/v4/flutter/in-app-messaging#logging-and-troubleshooting).
+Push engagement signals are logged as `GameballApp engagement push_received`, `push_click`, `app_open` and `influenced_open`. See [Push Notifications](/installation-guides/v4/flutter/push-notifications).
 
 ## Next Steps
 

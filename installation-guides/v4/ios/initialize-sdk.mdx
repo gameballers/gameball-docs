@@ -14,9 +14,8 @@ You should initialize Gameball **as early as possible**—typically in your `App
 ## 1. Basic Initialization
 
 <div className="security-banner">
-  <div className="security-banner-icon">🔒</div>
   <div className="security-banner-content">
-    <strong>Secure API Access:</strong> To benefit from v4.1 secure API endpoints, pass the <code>sessionToken</code> parameter during SDK initialization (required in upcoming SDK v4). This enables automatic routing to v4.1 secure endpoints. <a href="/api-reference/introduction-v4.1">Learn more about v4.1 →</a>
+    <strong>Secure API Access:</strong> To benefit from v4.1 secure API endpoints, pass the <code>sessionToken</code> parameter during SDK initialization. This enables automatic routing to v4.1 secure endpoints. <a href="/api-reference/introduction-v4.1">Learn more about v4.1 →</a>
   </div>
 </div>
 
@@ -37,11 +36,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             lang: "en"                       // Required
         )
         
-        GameballApp.getInstance().`init`(config: config) { error in
-            if let error = error {
-                print("Gameball init failed: \(error.localizedDescription)")
-            }
-        }
+        GameballApp.getInstance().`init`(config: config)
         
         return true
     }
@@ -83,63 +78,36 @@ Below are all supported fields of GameballConfig.
 </ParamField>
 
 <ParamField body="lang" type="String" required>
-  Language code, e.g., "en" or "ar".
+  Language code for the SDK and the profile widget. Supported: `en`, `ar`, `fr`, `es`, `de`, `pt`, `pl`, `it`, `hu`, `zh-tw`, `nl`, `sv`, `no`, `dk`, `ja`, in any letter case. Any other code, including an empty one or a regional variant such as `ar-EG`, falls back to `en`.
 </ParamField>
 
 <ParamField body="platform" type="String">
-  Platform identifier. Defaults to `"ios"`.
+  Reserved. The SDK doesn't use this value.
 </ParamField>
 
 <ParamField body="shop" type="String">
-  Shop identifier used in multi-shop setups.
+  Reserved. The SDK doesn't use this value.
 </ParamField>
 
 <ParamField body="sessionToken" type="String">
-  Optional Session Token for secure authentication, enables automatic routing to Gameball v4.1 APIs. Required in upcoming SDK v4.
+  Optional session token for secure authentication. Requests that carry it route to Gameball v4.1 APIs. The token you pass to a later call replaces this one, and a call without one clears it, so pass the token on every call.
+</ParamField>
+
+<ParamField body="appGroup" type="String">
+  App Group shared with your Notification Service Extension, used to report influenced opens (SDK 4.1.0 or later). Pass the same value to `GameballApp.handlePushReceived(_:appGroup:)`. See [Report Influenced Opens](/installation-guides/v4/ios/push-notifications#step-4-report-influenced-opens-optional).
 </ParamField>
 
 ## 3. Validation Rules
 
-GameballConfig enforces:
+`GameballConfig` doesn't validate its values, and `init` doesn't fail:
 
-- apiKey must not be empty
-- lang must not be empty
-
-If any required parameter is missing, initialization will fail silently and SDK methods will not be available.
+- Pass your project's `apiKey`. The SDK doesn't check it.
+- An empty or unsupported `lang` falls back to `en`.
+- The optional `init` completion runs once initialization has finished. It doesn't report errors.
 
 ---
 
 ## 4. Configuration Examples
-
-### Basic Setup
-
-```swift
-let config = GameballConfig(
-    apiKey: "gb_live_xxxxxxx",
-    lang: "en",
-    platform: "ios",
-    shop: "your-shop-id",
-    sessionToken: "your-session-token"
-)
-
-GameballApp.getInstance().`init`(config: config)
-```
-
----
-
-### Multi-Shop Configuration
-
-```swift
-let config = GameballConfig(
-    apiKey: "your-api-key",
-    lang: "en",
-    shop: "shop_us"
-)
-
-GameballApp.getInstance().`init`(config: config)
-```
-
----
 
 ### Using Session Token (v4.1 Routing)
 
@@ -153,8 +121,7 @@ let config = GameballConfig(
 GameballApp.getInstance().`init`(config: config)
 ```
 
-
-### Custom API Prefix
+---
 
 ## 5. Environment-Specific Configuration (Recommended)
 
@@ -184,7 +151,7 @@ If you prefer not to embed keys directly in code, you can store them in a .plist
 
 **GameballConfig.plist**
 
-```
+```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" 
   "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -194,8 +161,6 @@ If you prefer not to embed keys directly in code, you can store them in a .plist
     <string>your-api-key</string>
     <key>Language</key>
     <string>en</string>
-    <key>Shop</key>
-    <string>your-shop-id</string>
 </dict>
 </plist>
 ```
@@ -213,9 +178,7 @@ func loadGameballConfig() -> GameballConfig? {
     
     return GameballConfig(
         apiKey: apiKey,
-        lang: lang,
-        shop: dict["Shop"] as? String,
-        platform: "ios"
+        lang: lang
     )
 }
 

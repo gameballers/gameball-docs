@@ -53,7 +53,7 @@ You need to:
 
 1. Extract the `referrerCode`  
 2. Store it temporarily (e.g., in `SharedPreferences`)  
-3. Include it when calling `registerPlayer` or `initializeCustomer`
+3. Pass it as `referralCode` when calling `initializeCustomer`
 
 ### Example with Branch
 
@@ -88,6 +88,8 @@ Pass the stored referral code (if any) to Gameball when registering a new custom
 
 ```dart
 import 'package:gameball_sdk/gameball_sdk.dart';
+import 'package:gameball_sdk/models/requests/customer_attributes.dart';
+import 'package:gameball_sdk/models/requests/initialize_customer_request.dart';
 
 final attributes = CustomerAttributesBuilder()
     .displayName("Jane Smith")
@@ -138,10 +140,10 @@ The link is shared via social apps, messages, or email.
 The app is opened via the referral deep link (Branch or Adjust).
 </Step>
 <Step title="App Captures Referrer Code">
-The SDK extracts `referrerCode` from the deep link.
+Your app reads `referrerCode` from the deep link through Branch or Adjust.
 </Step>
 <Step title="New User Registers">
-The app calls `registerPlayer` or `initializeCustomer`, passing the referral code.
+The app calls `initializeCustomer`, passing the referral code.
 </Step>
 <Step title="Rewards Are Granted">
 Gameball applies your referral rules to reward both the referrer and the referred customer.

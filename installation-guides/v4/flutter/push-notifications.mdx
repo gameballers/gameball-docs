@@ -1,18 +1,19 @@
 ---
 title: "How Do I Set Up Push Notifications in the Flutter SDK (v4)?"
 sidebarTitle: "Push Notifications"
-description: "Register device tokens for Firebase or Huawei push providers"
+description: "Register device tokens for Firebase or Huawei, report taps on Gameball pushes, and report influenced opens"
 ---
 
 # Push Notifications
 
-Gameball Flutter SDK supports registering push tokens for **Firebase** and **Huawei** devices. Pass the token and provider when initializing the customer.
+Gameball Flutter SDK registers push tokens for **Firebase** and **Huawei** devices, reports taps on Gameball notifications, and reports the app opens a Gameball notification led to. Pass the token and provider when initializing the customer.
 
 ## Register the Push Token
 
 ```dart
 import 'package:gameball_sdk/gameball_sdk.dart';
 import 'package:gameball_sdk/models/enums/push_provider.dart';
+import 'package:gameball_sdk/models/requests/initialize_customer_request.dart';
 
 final request = InitializeCustomerRequestBuilder()
     .customerId("customer-123")
@@ -21,7 +22,7 @@ final request = InitializeCustomerRequestBuilder()
     .pushProvider(PushProvider.firebase)  // or PushProvider.huawei
     .build();
 
-await GameballApp.getInstance().initializeCustomer(request, (response, error) {
+GameballApp.getInstance().initializeCustomer(request, (response, error) {
   if (error != null) {
     print("Failed to register push token: $error");
   }
@@ -38,15 +39,16 @@ await GameballApp.getInstance().initializeCustomer(request, (response, error) {
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:gameball_sdk/gameball_sdk.dart';
 import 'package:gameball_sdk/models/enums/push_provider.dart';
+import 'package:gameball_sdk/models/requests/initialize_customer_request.dart';
 
-FirebaseMessaging.instance.onTokenRefresh.listen((token) async {
+FirebaseMessaging.instance.onTokenRefresh.listen((token) {
   final refreshRequest = InitializeCustomerRequestBuilder()
       .customerId("customer-123")
       .deviceToken(token)
       .pushProvider(PushProvider.firebase)
       .build();
 
-  await GameballApp.getInstance().initializeCustomer(refreshRequest, (res, err) {
+  GameballApp.getInstance().initializeCustomer(refreshRequest, (res, err) {
     if (err != null) {
       print("Failed to refresh push token: $err");
     }
@@ -59,6 +61,7 @@ FirebaseMessaging.instance.onTokenRefresh.listen((token) async {
 ```dart
 import 'package:gameball_sdk/gameball_sdk.dart';
 import 'package:gameball_sdk/models/enums/push_provider.dart';
+import 'package:gameball_sdk/models/requests/initialize_customer_request.dart';
 
 final huaweiRequest = InitializeCustomerRequestBuilder()
     .customerId("customer-123")
@@ -66,7 +69,7 @@ final huaweiRequest = InitializeCustomerRequestBuilder()
     .pushProvider(PushProvider.huawei)
     .build();
 
-await GameballApp.getInstance().initializeCustomer(huaweiRequest, (res, err) {
+GameballApp.getInstance().initializeCustomer(huaweiRequest, (res, err) {
   // Handle response
 });
 ```
@@ -78,4 +81,80 @@ Call `initializeCustomer` after login/registration with the latest token to keep
 <Note>
 Registering a new token adds it to the customer's devices. Tokens registered earlier keep receiving notifications until Firebase or Huawei reports them as invalid. Gameball has no way to remove a token, so a device keeps receiving the customer's notifications after the customer logs out.
 </Note>
+
+## Track Push Taps
+
+Report taps on Gameball notifications so campaign clicks are counted. After [initializing the SDK](/installation-guides/v4/flutter/initialize-sdk), call `handlePushClick` with the notification's data from both Firebase Messaging tap handlers:
+
+```dart
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:gameball_sdk/gameball_sdk.dart';
+
+void handleNotificationTap(RemoteMessage message) {
+  final isGameball = GameballApp.getInstance().handlePushClick(
+    message.data,
+    callback: (reported, error) {
+      if (error != null) {
+        print("Failed to report the tap: $error");
+      }
+    },
+  );
+
+  if (!isGameball) {
+    // Not a Gameball notification: run your own handling
+  }
+}
+
+Future<void> setUpNotificationTaps() async {
+  // A tap opened the app from a terminated state
+  final initialMessage = await FirebaseMessaging.instance.getInitialMessage();
+  if (initialMessage != null) {
+    handleNotificationTap(initialMessage);
+  }
+
+  // A tap brought the app to the foreground
+  FirebaseMessaging.onMessageOpenedApp.listen(handleNotificationTap);
+}
+```
+
+<Warning>
+Call `handlePushClick` only from your notification-tap handlers, never when a notification arrives. Otherwise every delivery counts as a click.
+</Warning>
+
+- `handlePushClick` returns `true` for a Gameball notification and `false` for any other.
+- From v4.1.0, each tap counts once, so calling it from both handlers is safe. A repeated call for the same tap returns `true`, reports nothing, and doesn't call `callback`.
+- It takes an optional `sessionToken`. As with the other calls, the token you pass replaces the stored session token, and a call without one clears it.
+
+## Report Influenced Opens
+
+An influenced open is an app open within 30 minutes of a Gameball push the customer didn't tap. To report them, let the SDK see each Gameball push as it arrives: call `handlePushReceived` from your background message handler and from `FirebaseMessaging.onMessage`.
+
+```dart
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:gameball_sdk/gameball_sdk.dart';
+
+@pragma('vm:entry-point')
+Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  // Await it so the push is saved before the handler returns
+  await GameballApp.getInstance().handlePushReceived(
+    message.data,
+    sentTime: message.sentTime?.millisecondsSinceEpoch,
+  );
+}
+
+// During app start-up, after Firebase.initializeApp()
+FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+FirebaseMessaging.onMessage.listen((message) {
+  GameballApp.getInstance().handlePushReceived(
+    message.data,
+    sentTime: message.sentTime?.millisecondsSinceEpoch,
+  );
+});
+```
+
+`handlePushReceived` works before `init`, so it is safe in the background handler. It returns `true` for a Gameball push and ignores any other. The SDK watches app opens from `init` on, and an open caused by a tap is never counted as influenced. Influenced opens appear in your [push campaign metrics](/product-documentation/communication-campaigns/create-and-configure-mobile-push-campaigns#push-delivery-and-engagement-metrics).
+
+<Warning>
+Influenced opens are reported on Android. iOS doesn't run Dart for notifications that arrive while your app is in the background, so most influenced opens there go unreported. Swipe-aways aren't reported on either platform.
+</Warning>
 

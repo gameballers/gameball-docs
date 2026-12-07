@@ -1,15 +1,15 @@
 ---
 title: "iOS SDK Integration (v4)"
 sidebarTitle: "Overview"
-description: "Complete guide to integrate Gameball with your iOS application using SDK v4.0.0"
+description: "Complete guide to integrate Gameball with your iOS application using SDK v4.1.0"
 ---
 
-# Gameball iOS SDK - v4.0.0
+# Gameball iOS SDK - v4.1.0
 
-This documentation is tailored to **Gameball iOS SDK v4.0.0**. Use these pages as a versioned SDK reference for teams embedding Gameball into their iOS applications.
+This documentation is tailored to **Gameball iOS SDK v4.1.0**. Use these pages as a versioned SDK reference for teams embedding Gameball into their iOS applications.
 
 <Info>
-  SDK v4.0.0 adds in-app messaging and purchase logging, and raises the minimum iOS version to 15.0. Every v3.x call keeps its signature and behavior.
+  SDK v4.0.0 adds in-app messaging and purchase logging, and raises the minimum iOS version to 15.0. Every v3.x call keeps its signature and behavior. SDK v4.1.0 adds game campaigns to in-app messaging, campaigns that match any of their conditions, and influenced opens of Gameball notifications, with no breaking changes.
 </Info>
 
 ---
@@ -21,8 +21,9 @@ The Gameball iOS SDK enables you to:
 - Connect your mobile app to the Gameball loyalty and rewards platform.
 - Track customer actions to trigger rewards and campaigns.
 - Display in-app widgets showing points, badges, and leaderboards.
-- Show in-app messages from campaigns you author in the Gameball dashboard.
-- Enable referrals and push notifications natively.
+- Show in-app messages and game campaigns you create in the Gameball dashboard.
+- Register push tokens, and report taps and influenced opens of Gameball notifications.
+- Enable referrals natively.
 - Integrate Gameball programs without heavy backend development.
 
 ---
@@ -43,7 +44,7 @@ Before you begin, make sure you have:
 
 <CardGroup cols={2}>
   <Card title="Getting Started" icon="rocket" href="/installation-guides/v4/ios/getting-started">
-    Install the Gameball iOS SDK v4.0.0 and set up your project
+    Install the Gameball iOS SDK v4.1.0 and set up your project
   </Card>
   <Card title="Initialize SDK" icon="play" href="/installation-guides/v4/ios/initialize-sdk">
     Initialize the SDK with your API key and configuration
@@ -58,16 +59,16 @@ Before you begin, make sure you have:
     Display the customer profile widget with rewards and leaderboard
   </Card>
   <Card title="Push Notifications" icon="bell" href="/installation-guides/v4/ios/push-notifications">
-    Register Firebase or Huawei push tokens for Gameball notifications
+    Register push tokens and report taps and influenced opens
   </Card>
   <Card title="In-App Messaging" icon="comment-dots" href="/installation-guides/v4/ios/in-app-messaging">
-    Display dashboard in-app campaigns in your app
+    Display in-app messages and game campaigns in your app
   </Card>
   <Card title="Go-Live Checklist" icon="check" href="/installation-guides/v4/ios/go-live-checklist">
     Verify your integration before going live
   </Card>
   <Card title="Migration Notes" icon="arrow-right" href="/installation-guides/v4/ios/migration-notes">
-    Upgrade from v3 to v4.0.0, or migrate from v2
+    Upgrade to v4.1.0 from v4.0.x or v3, or migrate from v2
   </Card>
 </CardGroup>
 
@@ -80,11 +81,11 @@ Gameball uses **Session Tokens** to securely authenticate requests between your 
 To implement:
 
 1. Retrieve a session token from your backend using the [Create/Update Customer API](/api-reference/customers/management/create-customer).
-2. Pass this token when initializing the SDK.
+2. Pass this token in `GameballConfig` and on every SDK call that takes a `sessionToken`.
 3. The SDK will automatically handle secure API routing to v4.1 endpoints.
 
 <Note>
-  This ensures a secure, tokenized connection between your app and Gameball, preventing direct exposure of your API key.
+  The session token authenticates requests for the signed-in customer. Your API key is still included in your app. The token you pass to a call replaces the stored session token, and a call without one clears it, so pass the token on every call.
 </Note>
 
 ---

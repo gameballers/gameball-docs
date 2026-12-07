@@ -13,19 +13,19 @@ This guide is for **SDK v4**, which adds in-app messaging and purchase logging t
   </Card>
 
   <Card title="Android" icon="android" href="/installation-guides/v4/android">
-    Integrate Gameball with your Android application using SDK v4.0.0
+    Integrate Gameball with your Android application using SDK v4.1.0
   </Card>
 
   <Card title="Flutter" icon="flutter" href="/installation-guides/v4/flutter">
-    Integrate Gameball with your Flutter application using SDK v4.0.0
+    Integrate Gameball with your Flutter application using SDK v4.1.0
   </Card>
 
   <Card title="React Native" icon="react" href="/installation-guides/v4/react-native">
-    Integrate Gameball with your React Native application using SDK v4.0.0
+    Integrate Gameball with your React Native application using SDK v4.1.0
   </Card>
 
   <Card title="iOS" icon="apple" href="/installation-guides/v4/ios">
-    Integrate Gameball with your iOS application using SDK v4.0.0
+    Integrate Gameball with your iOS application using SDK v4.1.0
   </Card>
 
   <Card title="POS" icon="cash-register" href="/installation-guides/v4/pos">
@@ -51,6 +51,14 @@ iOS 15.0 and Android API 24 (Android 7.0) are now the minimum supported versions
 <Card title="Compatible with v3" icon="arrows-rotate">
 Every v3 call works unchanged, so upgrading needs no code changes
 </Card>
+
+<Card title="Game Campaigns" icon="gamepad">
+Game campaigns launched as an App Popup open inside your app through in-app messaging (4.1.0)
+</Card>
+
+<Card title="Push Engagement" icon="bell">
+Report push taps and influenced opens, and swipe-aways on Android (4.1.0)
+</Card>
 </CardGroup>
 
 ## What You'll Learn
@@ -58,9 +66,11 @@ Every v3 call works unchanged, so upgrading needs no code changes
 Each platform guide covers the essential integration steps:
 
 - **Getting Started** - Install the SDK and set up dependencies
-- **Initialize SDK** - Configure the SDK with the builder pattern
-- **Initialize Customer Profile** - Register customers and show the profile widget
+- **Initialize SDK** - Configure the SDK with your API key and settings
+- **Initialize Customer Profile** - Register customers with Gameball
+- **Show Profile Widget** - Open the Gameball widget in your app
 - **Track Customer Events** - Send customer actions and behaviors to Gameball
+- **Push Notifications** - Register push tokens and report push engagement
 - **Track Referrals** - Implement referral tracking
 - **In-App Messaging** - Display dashboard in-app campaigns in your app
 - **Go-Live Checklist** - Ensure everything is ready for production
@@ -75,7 +85,7 @@ Before starting your integration, make sure you have:
 - Basic understanding of your chosen platform's development workflow
 
 <Tip>
-SDK v4.0.0 is available for **Android**, **Flutter**, **React Native**, and **iOS**. The Web SDK with in-app messaging is not released yet.
+SDK v4.1.0 is the latest release for **Android**, **Flutter**, **React Native**, and **iOS**. The Web SDK with in-app messaging is not released yet.
 </Tip>
 
 ## Upgrading from v3

@@ -11,14 +11,14 @@ Display the Gameball customer profile widget that contains customer details, ava
 ## Basic Usage
 
 <div className="security-banner">
-  <div className="security-banner-icon">🔒</div>
   <div className="security-banner-content">
-    <strong>Secure API Access:</strong> To benefit from v4.1 secure API endpoints, pass the <code>sessionToken</code> parameter when showing the profile widget (required in upcoming SDK v4). This enables automatic routing to v4.1 secure endpoints. <a href="/api-reference/introduction-v4.1">Learn more about v4.1 →</a>
+    <strong>Secure API Access:</strong> To benefit from v4.1 secure API endpoints, pass the <code>sessionToken</code> parameter when showing the profile widget. This enables automatic routing to v4.1 secure endpoints. <a href="/api-reference/introduction-v4.1">Learn more about v4.1 →</a>
   </div>
 </div>
 
 ```dart
 import 'package:gameball_sdk/gameball_sdk.dart';
+import 'package:gameball_sdk/models/requests/show_profile_request.dart';
 import 'package:flutter/material.dart';
 
 final profileRequest = ShowProfileRequestBuilder()
@@ -47,7 +47,7 @@ Specific detail section to open (e.g., "rewards", "profile", "achievements"). Op
 </ParamField>
 
 <ParamField body="hideNavigation" type="bool">
-Hide the navigation bar in the profile widget. Defaults to `false`.
+Hide the navigation bar in the profile widget. When you don't set it, the widget's own default applies.
 </ParamField>
 
 <ParamField body="showCloseButton" type="bool">
@@ -59,7 +59,7 @@ Close button color in hex format (e.g., "#FF6B6B"). Only applies if `showCloseBu
 </ParamField>
 
 <ParamField body="sessionToken" type="string">
-  Optional session token to override the global token for this specific request. Required in upcoming SDK v4.
+  Optional session token for this request.
 </ParamField>
 
 <ParamField body="mobile" type="string">
@@ -71,15 +71,19 @@ Close button color in hex format (e.g., "#FF6B6B"). Only applies if `showCloseBu
 </ParamField>
 
 <ParamField body="externalLinkCallback" type="void Function(String)">
-  Handler for links the widget tags with `gbExternalBrowser=true`. When provided, the link is delegated to your app; otherwise the SDK opens it in the system browser.
+  Handler for external links: links the widget tags with `gbExternalBrowser=true`, and links to a different host than the widget. When provided, the link is delegated to your app; otherwise the SDK opens it in the system browser.
 </ParamField>
 
 <ParamField body="widgetEventCallback" type="void Function(Map<String, dynamic>?, Exception?)">
   Receives events the widget posts, such as game completion. Called with `(null, exception)` on a parse failure.
 </ParamField>
 
+<ParamField body="lang" type="string">
+  Supported language code for this presentation only, such as `en` or `ar`. See [Widget Language](#widget-language).
+</ParamField>
+
 <Info>
-In Flutter SDK, passing a sessionToken parameter updates the global token. Pass `null` to clear, or omit to use the current global token.
+The token you pass replaces the stored session token, and a call without one clears it. If you use session tokens, pass the token on every call.
 </Info>
 
 ### Validation Rules
@@ -141,7 +145,7 @@ gameballApp.showProfile(context, profileRequest);
 
 ### Handle External Links
 
-Links the widget tags with `gbExternalBrowser=true` open in the system browser by default. Provide an `externalLinkCallback` to handle them yourself instead (for example, to open an in-app browser or route to a custom screen):
+Links the widget tags with `gbExternalBrowser=true`, and links to a different host than the widget, open in the system browser by default. Provide an `externalLinkCallback` to handle them yourself instead (for example, to open an in-app browser or route to a custom screen):
 
 ```dart
 final profileRequest = ShowProfileRequestBuilder()
@@ -171,6 +175,31 @@ final profileRequest = ShowProfileRequestBuilder()
 
 gameballApp.showProfile(context, profileRequest);
 ```
+
+### Widget Language
+
+Pass `lang` to present one widget in a specific language:
+
+```dart
+final profileRequest = ShowProfileRequestBuilder()
+    .customerId("customer-123")
+    .lang("ar")
+    .build();
+
+gameballApp.showProfile(context, profileRequest);
+```
+
+Without `lang`, the widget uses the customer's preferred language, then the `lang` you passed to `init`.
+
+To change the language of everything that doesn't pass its own `lang`, call `setLanguage`. You don't need to call `init` again:
+
+```dart
+GameballApp.getInstance().setLanguage("ar");
+```
+
+`setLanguage` also becomes the customer's preferred language and updates the profile of the most recently initialized customer, so messages Gameball sends follow it too. Until a customer has been initialized on the device, pass the language as `preferredLanguage` to `initializeCustomer` instead.
+
+Supported codes: `en`, `ar`, `fr`, `es`, `de`, `pt`, `pl`, `it`, `hu`, `zh-tw`, `nl`, `sv`, `no`, `dk`, `ja`, matched case-insensitively. The SDK uses `en` for any other code, including regional variants such as `ar-EG`.
 
 ## Widget Events
 
@@ -232,6 +261,7 @@ Display the profile widget when user clicks a button:
 ```dart
 import 'package:flutter/material.dart';
 import 'package:gameball_sdk/gameball_sdk.dart';
+import 'package:gameball_sdk/models/requests/show_profile_request.dart';
 
 class ProfileScreen extends StatelessWidget {
   final String customerId;

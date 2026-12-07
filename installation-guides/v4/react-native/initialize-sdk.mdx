@@ -6,37 +6,31 @@ description: "Initialize Gameball React Native SDK with your configuration"
 
 # Initialize the SDK
 
-Initialize Gameball at app startup, typically in your root component or `App.tsx`:
+Initialize Gameball once, at module load in your app's entry file (for example `index.js` or `App.tsx`), outside any component:
 
 <div className="security-banner">
-  <div className="security-banner-icon">🔒</div>
   <div className="security-banner-content">
-    <strong>Secure API Access:</strong> To benefit from v4.1 secure API endpoints, pass the <code>sessionToken</code> parameter during SDK initialization (required in upcoming SDK v4). This enables automatic routing to v4.1 secure endpoints. <a href="/api-reference/introduction-v4.1">Learn more about v4.1 →</a>
+    <strong>Secure API Access:</strong> To benefit from v4.1 secure API endpoints, pass the <code>sessionToken</code> parameter during SDK initialization. This enables automatic routing to v4.1 secure endpoints. <a href="/api-reference/introduction-v4.1">Learn more about v4.1 →</a>
   </div>
 </div>
 
 ```typescript
 import { GameballApp, GameballConfig } from 'react-native-gameball';
-import { useEffect } from 'react';
 
-function App() {
-  useEffect(() => {
-    const config: GameballConfig = {
-      apiKey: 'your-api-key',             // Required
-      lang: 'en',                         // Required
-      shop: 'your-shop-id',               // Optional
-      platform: 'your-platform-id',       // Optional
-      sessionToken: 'your-session-token', // Optional - secure authentication
-    };
+const config: GameballConfig = {
+  apiKey: 'your-api-key',             // Required
+  lang: 'en',                         // Required
+  shop: 'your-shop-id',               // Optional
+  platform: 'your-platform-id',       // Optional
+  sessionToken: 'your-session-token', // Optional - secure authentication
+};
 
-    GameballApp.getInstance().init(config);
-  }, []);
-
-  return (
-    // Your app components
-  );
-}
+GameballApp.getInstance().init(config);
 ```
+
+<Note>
+**Call `init` at module load, not from a component effect.** It is asynchronous because it loads your account's settings, and `initializeCustomer`, `sendEvent`, `logPurchase` and `showProfile` reject until it resolves. An effect runs after your app has rendered, which leaves a window in which your app is interactive while the SDK isn't ready. `init` is also where the SDK starts watching app opens, which [influenced opens](/installation-guides/v4/react-native/push-notifications#report-influenced-opens) are measured against.
+</Note>
 
 ## Configuration Parameters
 
@@ -45,7 +39,7 @@ The client API key available in your Gameball dashboard (required).
 </ParamField>
 
 <ParamField body="lang" type="string" required>
-Language code: 'en' or 'ar' (required).
+Language code (required): `en`, `ar`, `fr`, `es`, `de`, `pt`, `pl`, `it`, `hu`, `zh-tw`, `nl`, `sv`, `no`, `dk` or `ja`. The profile widget falls back to `en` for any other code.
 </ParamField>
 
 <ParamField body="shop" type="string">
@@ -57,38 +51,34 @@ Platform identifier (optional, set if you manage multiple platforms).
 </ParamField>
 
 <ParamField body="sessionToken" type="string">
-Session Token for secure authentication (enables automatic v4.1 endpoint routing). Required in upcoming SDK v4.
+Session Token for secure authentication (enables automatic v4.1 endpoint routing).
+</ParamField>
+
+<ParamField body="debug" type="boolean">
+Turns on in-app messaging console logs, prefixed `[GameballIAM]`. Defaults to `__DEV__`, so the logs are on in development builds and off in release builds.
 </ParamField>
 
 ### Validation Rules
 
-**GameballConfig requires:**
-- API key is required (cannot be null)
-- Language is required (cannot be null)
+`apiKey` and `lang` are required by the `GameballConfig` type. `init` doesn't check them at runtime: an empty `lang` falls back to `en`, and a wrong `apiKey` only shows up as failed requests.
 
 ## Using Async/Await
 
-You can use async/await for initialization if needed:
+`init` returns a promise. Keep it and await it before you identify the customer or start in-app messaging:
 
 ```typescript
-import { GameballApp } from 'react-native-gameball';
+import { GameballApp, GameballConfig } from 'react-native-gameball';
 
-async function initializeGameball() {
-  try {
-    const config: GameballConfig = {
-      apiKey: 'your-api-key',
-      lang: 'en',
-      shop: 'your-shop-id',
-      platform: 'your-platform-id',
-      sessionToken: 'your-session-token',
-    };
+const config: GameballConfig = {
+  apiKey: 'your-api-key',
+  lang: 'en',
+  sessionToken: 'your-session-token',
+};
 
-    await GameballApp.getInstance().init(config);
-    console.log('Gameball SDK initialized successfully');
-  } catch (error) {
-    console.error('Failed to initialize Gameball:', error);
-  }
-}
+export const gameballReady = GameballApp.getInstance()
+  .init(config)
+  .then(() => console.log('Gameball SDK initialized successfully'))
+  .catch((error) => console.error('Failed to initialize Gameball:', error));
 ```
 
 <Tip>
@@ -103,4 +93,3 @@ Make sure to use your actual API key from the Gameball dashboard. Test keys are 
 
 - [Initialize Customer Profile](/installation-guides/v4/react-native/initialize-profile)
 - [Track Customer Events](/installation-guides/v4/react-native/track-events)
-

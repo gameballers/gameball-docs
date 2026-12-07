@@ -7,7 +7,7 @@ description: "Register and identify customers in your Android app"
 Use `initializeCustomer` whenever a user **logs in**, **registers**, or you need to **refresh their profile**. This lets Gameball attach events, rewards, and notifications to the correct customer.
 
 <Info>
-  Before calling `initializeCustomer,` make sure you have already initialized the SDK using [Initialize SDK](/installation-guides/v4/android/initialize-sdk).
+  Before calling `initializeCustomer`, make sure you have already initialized the SDK using [Initialize SDK](/installation-guides/v4/android/initialize-sdk).
 </Info>
 
 ---
@@ -15,9 +15,8 @@ Use `initializeCustomer` whenever a user **logs in**, **registers**, or you need
 ## Basic Customer Initialization
 
 <div className="security-banner">
-  <div className="security-banner-icon">🔒</div>
   <div className="security-banner-content">
-    <strong>Secure API Access:</strong> To benefit from v4.1 secure API endpoints, pass the <code>sessionToken</code> parameter when calling methods (required in upcoming SDK v4). This enables automatic routing to v4.1 secure endpoints. <a href="/api-reference/introduction-v4.1">Learn more about v4.1 →</a>
+    <strong>Secure API Access:</strong> To benefit from v4.1 secure API endpoints, pass the <code>sessionToken</code> parameter when calling methods. This enables automatic routing to v4.1 secure endpoints. <a href="/api-reference/introduction-v4.1">Learn more about v4.1 →</a>
   </div>
 </div>
 
@@ -27,7 +26,7 @@ Use `initializeCustomer` whenever a user **logs in**, **registers**, or you need
 val customerRequest = InitializeCustomerRequest.builder()
     .customerId("customer-123")
     .email("customer@example.com")
-    .mobileNumber("+1234567890")
+    .mobile("+1234567890")
     .deviceToken("fcm-device-token")
     .pushProvider(PushProvider.Firebase)
     .build()
@@ -118,7 +117,7 @@ GameballApp.getInstance(context).initializeCustomer(
 </ParamField>
 
 <ParamField body="isGuest" type="boolean">
-  Guest user flag (defaults to `false`).
+  Ignored since SDK 3.3.1. Customers are always initialized as registered.
 </ParamField>
 
 <ParamField body="osType" type="string">
@@ -126,7 +125,7 @@ GameballApp.getInstance(context).initializeCustomer(
 </ParamField>
 
 <ParamField body="sessionToken" type="string">
-  Optional session token to override the global token for this specific request. Required in upcoming SDK v4.
+  Optional session token for this request. The token you pass replaces the stored session token, and a call without one clears it. If you use session tokens, pass the token on every call.
 </ParamField>
 
 ### Validation Rules
@@ -140,6 +139,20 @@ GameballApp.getInstance(context).initializeCustomer(
 <Warning>
   **Choose an Unchangeable Customer ID:** `customerId` should be a permanent identifier that never changes.
 </Warning>
+
+### Error Handling
+
+<AccordionGroup>
+  <Accordion title="Invalid request">
+    `InitializeCustomerRequest.builder().build()` throws `IllegalArgumentException` before anything is sent: when `customerId` is empty (`Customer ID cannot be empty`), or when only one of `deviceToken` and `pushProvider` is set. Wrap `build()` in `try`/`catch` if these values come from user input.
+  </Accordion>
+  <Accordion title="SDK not initialized">
+    `onError` receives `IllegalStateException` (`API key is required for customer initialization`) when `init` hasn't run. Initialize the SDK first.
+  </Accordion>
+  <Accordion title="Request failed">
+    Other failures, such as a network error or a rejected request, reach `onError` with the underlying exception.
+  </Accordion>
+</AccordionGroup>
 
 ---
 
@@ -155,12 +168,11 @@ val attributes = CustomerAttributes.builder()
     .firstName("John")
     .lastName("Doe")
     .email("john@example.com")
-    .mobileNumber("+1234567890")
+    .mobile("+1234567890")
     .gender("male")
     .dateOfBirth("1990-01-15")
     .joinDate("2024-01-01")
     .preferredLanguage("en")
-    .channel("mobile")
     .addCustomAttribute("favoriteCategory", "electronics")
     .addAdditionalAttribute("segment", "premium")
     .addAdditionalAttribute("city", "New York")
@@ -173,7 +185,6 @@ val customerRequest = InitializeCustomerRequest.builder()
     .mobile("+1234567890")
     .customerAttributes(attributes)
     .referralCode("REF123")
-    .isGuest(false)
     .build()
 ```
 
@@ -184,12 +195,11 @@ CustomerAttributes attributes = CustomerAttributes.builder()
     .firstName("John")
     .lastName("Doe")
     .email("john@example.com")
-    .mobileNumber("+1234567890")
+    .mobile("+1234567890")
     .gender("male")
     .dateOfBirth("1990-01-15")
     .joinDate("2024-01-01")
     .preferredLanguage("en")
-    .channel("mobile")
     .addCustomAttribute("favoriteCategory", "electronics")
     .addAdditionalAttribute("segment", "premium")
     .addAdditionalAttribute("city", "New York")
@@ -202,7 +212,6 @@ InitializeCustomerRequest customerRequest = InitializeCustomerRequest.builder()
     .mobile("+1234567890")
     .customerAttributes(attributes)
     .referralCode("REF123")
-    .isGuest(false)
     .build();
 ```
 
@@ -225,46 +234,32 @@ InitializeCustomerRequest customerRequest = InitializeCustomerRequest.builder()
   <ParamField body="email(String)" type="method">
     Sets the customer's email address.
   </ParamField>
-  <ParamField body="mobileNumber(String)" type="method">
+  <ParamField body="mobile(String)" type="method">
     Sets the customer's mobile number.
   </ParamField>
   <ParamField body="gender(String)" type="method">
     Sets the customer's gender.
   </ParamField>
   <ParamField body="dateOfBirth(String)" type="method">
-    Sets the date of birth in <code>
-     YYYY-MM-DD</code>
-
-    format.
+    Sets the date of birth in `YYYY-MM-DD` format.
   </ParamField>
   <ParamField body="joinDate(String)" type="method">
-    Sets the join date in <code>
-     YYYY-MM-DD</code>
-
-    format.
+    Sets the join date in `YYYY-MM-DD` format.
   </ParamField>
   <ParamField body="preferredLanguage(String)" type="method">
     Sets the preferred language code.
   </ParamField>
-  <ParamField body="channel(String)" type="method">
-    Sets the channel identifier (defaults to <code>
-     "mobile"</code>
-
-    ).
-  </ParamField>
   <ParamField body="addCustomAttribute(String, String)" type="method">
-    Adds a single custom attribute key-value pair.
-  </ParamField>
-  <ParamField body="customAttributes(Map)" type="method">
-    Sets all custom attributes at once.
+    Adds a single custom attribute key-value pair. Call it once per attribute.
   </ParamField>
   <ParamField body="addAdditionalAttribute(String, String)" type="method">
-    Adds a single additional attribute key-value pair.
-  </ParamField>
-  <ParamField body="additionalAttributes(Map)" type="method">
-    Sets all additional attributes at once.
+    Adds a single additional attribute key-value pair. Call it once per attribute.
   </ParamField>
 </Expandable>
+
+<Note>
+  The SDK always sends the channel as `"mobile"`; there is no builder method to change it.
+</Note>
 
 ---
 

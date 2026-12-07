@@ -1,24 +1,24 @@
 ---
 title: "How Do I Set Up Push Notifications in the iOS SDK (v4)?"
 sidebarTitle: "Push Notifications"
-description: "Register Firebase or Huawei push tokens and handle Gameball-triggered notifications"
+description: "Register Firebase or Huawei push tokens, report taps on Gameball notifications, and report influenced opens"
 ---
 
 # Implement Push Notifications
 
 Gameball supports push delivery via **Firebase Cloud Messaging (FCM)** or **Huawei Push Kit**.\
-Use your push provider to fetch a device token, then register it with Gameball using `initializeCustomer`.
+Use your push provider to fetch a device token, register it with Gameball using `initializeCustomer`, and report taps so Gameball counts the clicks on its notifications.
 
 ---
 
 ## Overview
 
 <CardGroup cols={2}>
-  <Card title="SDK Responsibilities" icon="mobile">
+  <Card title="App Responsibilities" icon="mobile">
     • Request notification permission\
-    • Register provider token\
-    • Link token to Gameball customer\
-    • Handle Gameball payloads and deep links
+    • Fetch the provider token and register it with `initializeCustomer`\
+    • Report taps with `handlePushClick`\
+    • Route deep links from notifications
   </Card>
   <Card title="Backend + Dashboard Responsibilities" icon="settings">
     • Configure campaigns in Gameball dashboard\
@@ -108,12 +108,17 @@ AGCPush.getInstance().getToken { token, error in
 
 ---
 
-## Step 3: Handle Incoming Notifications
+## Step 3: Report Notification Taps
 
-Gameball notifications include `"source": "gameball"` to help you detect them.
+Report taps on Gameball notifications so their campaign clicks are counted. Call `handlePushClick(_:completion:sessionToken:)` from your notification tap handler with the notification's payload. It returns `true` for a Gameball notification.
+
+<Warning>
+Call it only from the tap handler, `userNotificationCenter(_:didReceive:withCompletionHandler:)`, not when a notification arrives. Calling it on arrival counts every delivery as a click.
+</Warning>
 
 ```swift
 import UserNotifications
+import Gameball
 
 extension AppDelegate: UNUserNotificationCenterDelegate {
     func userNotificationCenter(
@@ -121,12 +126,7 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
-        let userInfo = notification.request.content.userInfo
-        if userInfo["source"] as? String == "gameball" {
-            completionHandler([.banner, .sound, .badge])
-        } else {
-            completionHandler([])
-        }
+        completionHandler([.banner, .sound, .badge])
     }
 
     func userNotificationCenter(
@@ -134,24 +134,73 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
-        let userInfo = response.notification.request.content.userInfo
-        if userInfo["source"] as? String == "gameball" {
-            handleGameballNotification(userInfo)
+        let payload = response.notification.request.content.userInfo
+        let isGameball = GameballApp.getInstance().handlePushClick(payload)
+
+        if !isGameball {
+            // Not a Gameball notification: run your own handling
         }
         completionHandler()
     }
-
-    func handleGameballNotification(_ userInfo: [AnyHashable: Any]) {
-        if let deepLink = userInfo["deep_link"] as? String {
-            navigateToDeepLink(deepLink)
-        }
-    }
-
-    func navigateToDeepLink(_ deepLink: String) {
-        // Implement your deep linking logic
-    }
 }
 ```
+
+- Initialize the SDK and set `UNUserNotificationCenter.current().delegate = self` in `application(_:didFinishLaunchingWithOptions:)`, so a tap that launches the app is reported. A tap reported before `init` isn't counted.
+- `completion` and `sessionToken` are optional. If you use session tokens, pass the token here too: a call without one clears the stored session token.
+
+<Note>
+From SDK 4.1.0, a tap counts once. Calling `handlePushClick` again for the same tap returns `true` and reports nothing more, so calling it from more than one handler is safe.
+</Note>
+
+---
+
+## Step 4: Report Influenced Opens (Optional)
+
+An influenced open is an app open within 30 minutes of a Gameball push the customer didn't tap. Influenced opens appear in your [push campaign metrics](/product-documentation/communication-campaigns/create-and-configure-mobile-push-campaigns#push-delivery-and-engagement-metrics). To report them (SDK 4.1.0 or later), let the SDK see Gameball pushes as they arrive, from a Notification Service Extension.
+
+<Steps>
+  <Step title="Add a Notification Service Extension">
+    In Xcode, add a **Notification Service Extension** target and add the `Gameball` package to it. Then enable the same **App Group** on the app target and the extension target (**Signing & Capabilities → App Groups**).
+  </Step>
+  <Step title="Pass the App Group to the SDK">
+    In your app, add the App Group to your configuration:
+
+    ```swift
+    let config = GameballConfig(
+        apiKey: "your-api-key",
+        lang: "en",
+        appGroup: "group.com.example.app"
+    )
+    ```
+  </Step>
+  <Step title="Record each push in the extension">
+    Call `GameballApp.handlePushReceived(_:appGroup:)` with the same App Group, then hand the notification back as usual. It never changes or delays the notification.
+
+    ```swift
+    import UserNotifications
+    import Gameball
+
+    class NotificationService: UNNotificationServiceExtension {
+
+        override func didReceive(_ request: UNNotificationRequest,
+                                 withContentHandler contentHandler: @escaping (UNNotificationContent) -> Void) {
+            GameballApp.handlePushReceived(request.content.userInfo, appGroup: "group.com.example.app")
+            contentHandler(request.content)
+        }
+    }
+    ```
+  </Step>
+</Steps>
+
+<Note>
+iOS runs the extension only for notifications sent with `mutable-content: 1`. Keep reporting taps with `handlePushClick` (Step 3): that is how the SDK knows a push was tapped, so the open the tap causes isn't counted as influenced.
+</Note>
+
+<Warning>
+Swiping a notification away isn't reported on iOS.
+</Warning>
+
+An open is a cold start, or a return to the app after more than 30 seconds in the background. To check your setup, receive a Gameball push, open the app without tapping it, and look for `GameballApp engagement influenced_open` in the console.
 
 ---
 
@@ -178,18 +227,7 @@ struct YourApp: App {
 
 # In-App Messages
 
-Gameball can display **in-app engagement messages** driven by campaigns:
-
-<CardGroup cols={2}>
-  <Card title="Profile Widget Popups" icon="window">
-    In-app notifications are triggered when customers open the profile widget.
-  </Card>
-  <Card title="Native In-App Messages" icon="message-square">
-    Reward updates, achievement notifications, and tier promotions.
-  </Card>
-</CardGroup>
-
-Configure in-app message templates through the Gameball dashboard.
+In-app messages and game campaigns are a separate, opt-in module. See [In-App Messaging](/installation-guides/v4/ios/in-app-messaging).
 
 ---
 

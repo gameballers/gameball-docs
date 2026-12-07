@@ -6,7 +6,7 @@ description: "Verify your integration before going live"
 
 # Go-Live Checklist
 
-Use this checklist to ensure your Gameball Flutter SDK v4.0.0 integration is complete and ready for production.
+Use this checklist to ensure your Gameball Flutter SDK v4.1.0 integration is complete and ready for production.
 
 <Info>
 During development, use your account **Test Key** to authenticate requests. Once integration is completed and validated, swap to your **Production API Key**.
@@ -14,7 +14,7 @@ During development, use your account **Test Key** to authenticate requests. Once
 
 ## Step 1: Install SDK and Verify Dependencies
 
-- [ ] Gameball Flutter SDK v4.0.0 is added to `pubspec.yaml`
+- [ ] Gameball Flutter SDK v4.1.0 is added to `pubspec.yaml`
 - [ ] All dependencies are resolved with `flutter pub get`
 - [ ] SDK imports correctly in your Dart files
 - [ ] No compilation errors or warnings
@@ -58,7 +58,26 @@ For information, please read more at [Initialize Customer Profile](/installation
 For information, please read more at [Track Customer Events](/installation-guides/v4/flutter/track-events)
 </Tip>
 
-## Step 5: Production Readiness
+## Step 5: Push Notifications
+
+- [ ] `initializeCustomer` sends the device token with `PushProvider.firebase` or `PushProvider.huawei`, and sends it again when the token refreshes
+- [ ] `handlePushClick` runs from `getInitialMessage` and `onMessageOpenedApp`, never when a notification arrives
+- [ ] Tapping a Gameball push logs `GameballApp engagement push_click` once
+- [ ] (Optional, Android) `handlePushReceived` runs from your background message handler and `FirebaseMessaging.onMessage`: close the app, receive a Gameball push, open the app without tapping it, and check that the log shows `GameballApp engagement influenced_open`
+
+<Tip>
+For information, please read more at [Push Notifications](/installation-guides/v4/flutter/push-notifications)
+</Tip>
+
+## Step 6: In-App Messaging
+
+- [ ] If you use in-app messaging, every item in the [In-App Messaging Launch Checklist](/installation-guides/v4/flutter/in-app-messaging#launch-checklist) is complete
+
+<Tip>
+For information, please read more at [In-App Messaging](/installation-guides/v4/flutter/in-app-messaging)
+</Tip>
+
+## Step 7: Production Readiness
 
 - [ ] Swap Test API Key to Production API Key
 - [ ] Test on multiple devices (iOS and Android)
@@ -67,7 +86,7 @@ For information, please read more at [Track Customer Events](/installation-guide
 - [ ] No memory leaks in long-running sessions
 - [ ] Crash reporting is configured and working
 
-## Step 6: Platform-Specific Checks
+## Step 8: Platform-Specific Checks
 
 ### iOS
 - [ ] iOS deployment target is 15.0 or higher
@@ -76,10 +95,9 @@ For information, please read more at [Track Customer Events](/installation-guide
 
 ### Android
 - [ ] minSdkVersion is 24 or higher
-- [ ] targetSdkVersion is 34
 - [ ] ProGuard rules (if used) don't conflict with Gameball SDK
 
-## Step 10: Monitoring and Support
+## Step 9: Monitoring and Support
 
 - [ ] Monitor API response times after launch
 - [ ] Check crash reports for any SDK-related issues
@@ -88,7 +106,7 @@ For information, please read more at [Track Customer Events](/installation-guide
 - [ ] Documentation is accessible to team
 
 <Check>
-Once you've completed all items in this checklist, your Flutter Gameball SDK v4.0.0 integration is ready for production!
+Once you've completed all items in this checklist, your Flutter Gameball SDK v4.1.0 integration is ready for production!
 </Check>
 
 ## Troubleshooting Resources

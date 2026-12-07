@@ -4,7 +4,7 @@ sidebarTitle: "Go-Live Checklist"
 description: "Verify your integration before going live"
 ---
 
-Use this checklist to ensure your Gameball Android SDK v4.0.0 integration is complete and ready for production.
+Use this checklist to ensure your Gameball Android SDK v4.1.0 integration is complete and ready for production.
 
 <Info>
 During development, use your account **Test Key** to authenticate requests. Once integration is completed and validated, swap to your **Production API Key**.
@@ -12,7 +12,7 @@ During development, use your account **Test Key** to authenticate requests. Once
 
 ## Step 1: Install SDK and Verify Dependencies
 
-- [ ] Gameball SDK v4.0.0 is installed via Gradle/Maven
+- [ ] Gameball SDK v4.1.0 is installed via Gradle/Maven
 - [ ] All dependencies are resolved without conflicts
 - [ ] SDK imports correctly in your activities
 - [ ] No compilation errors or warnings
@@ -52,12 +52,24 @@ For information, please read more at [Track Customer Events](/installation-guide
 - [ ] Test notifications are received on devices
 - [ ] Notification content displays correctly
 - [ ] Token refresh handling works properly
+- [ ] `init` runs in `Application.onCreate`, so the tap that cold-starts your app is detected
+- [ ] Tapping a Gameball push with the app closed, and again with it in the background, logs `engagement push_click` once each in `adb logcat -s GameballApp`
+- [ ] (Optional) If you call `handlePushIntent`, swiping a Gameball push away logs `engagement push_dismiss`
 
 <Tip>
 For more information, please read more at [Push Notifications](/installation-guides/v4/android/push-notifications)
 </Tip>
 
-## Step 5: Production Readiness
+## Step 5: In-App Messaging
+
+- [ ] (If you use in-app messaging) `startInAppMessaging` runs once the customer is known, and `stopInAppMessaging` runs on logout
+- [ ] The in-app messaging [launch checklist](/installation-guides/v4/android/in-app-messaging#launch-checklist) is complete
+
+<Tip>
+For more information, please read more at [In-App Messaging](/installation-guides/v4/android/in-app-messaging)
+</Tip>
+
+## Step 6: Production Readiness
 
 - [ ] Swap Test API Key to Production API Key
 - [ ] ProGuard/R8 rules added to `proguard-rules.pro`:
@@ -74,7 +86,7 @@ For more information, please read more at [Push Notifications](/installation-gui
 - [ ] No memory leaks in long-running sessions
 - [ ] Crash reporting is configured and working
 
-## Step 9: Monitoring and Support
+## Step 7: Monitoring and Support
 
 - [ ] Monitor API response times after launch
 - [ ] Check crash reports for any SDK-related issues
@@ -83,7 +95,7 @@ For more information, please read more at [Push Notifications](/installation-gui
 - [ ] Documentation is accessible to team
 
 <Check>
-Once you've completed all items in this checklist, your Android Gameball SDK v4.0.0 integration is ready for production!
+Once you've completed all items in this checklist, your Android Gameball SDK v4.1.0 integration is ready for production!
 </Check>
 
 ## Troubleshooting Resources
