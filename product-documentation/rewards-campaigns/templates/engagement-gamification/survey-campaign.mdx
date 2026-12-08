@@ -60,8 +60,17 @@ This is a native Gameball campaign type. For the Shopify-Flow-based template tha
   </Accordion>
 
   <Accordion title="Repeatability" icon="repeat">
-  - No repeatability option.
-  - Each customer can complete the survey and earn the completion reward only once, no matter which channel (widget, popup, or shareable link) they use.
+  Surveys use the same **Repeatability** settings as your other reward campaigns:
+  - **Unlimited:** Customers can take the survey as many times as they like.
+  - **A set number of times:** Customers can take the survey up to the limit you set.
+  - **Time-based:** Customers can take the survey again after a period you set.
+  - **Combined:** Combine a number of times with a time period.
+
+  Every completion within the limit earns the reward, no matter which channel (widget, popup, or shareable link) the customer uses. New surveys stay one-time until you change the setting. {/* TODO: confirm the exact wording of the Repeatability options in the dashboard */}
+
+  <Frame>
+    ![Survey Repeatability settings in the Rules card](/images/product-docs/product-releases/CL26.12.01/NGT-53-survey-repeatability-annotated.png)
+  </Frame>
   </Accordion>
 </AccordionGroup>
 
@@ -150,7 +159,7 @@ When Popup mode is enabled, configure when and where the popup appears:
 | **Reappearance** | Set how often the popup may return for visitors who close it without completing the survey |
 
 <Note>
-Customers who have already completed the survey never see the popup again, regardless of reappearance settings.
+Customers who have used up the survey's repeatability limit never see the popup again, regardless of reappearance settings.
 </Note>
 
 **Example use cases:**
