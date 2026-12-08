@@ -84,6 +84,8 @@ You have the ability to **enable or disable the internal events** that Gameball 
 
 These events are listed under **Gameball events**. Use the switch in the **Auto-trigger** column to set each one to **Enabled** or **Skipped**. When an event is **Skipped**, Gameball stops firing it automatically, and campaigns that use it stop progressing. For example, if `place_order` is skipped, orders no longer count toward Place Order campaigns or purchase templates.
 
+The `campaign_achieved` event fires each time a customer completes a campaign. Switch it on once to let a [streak campaign count campaign wins](/product-documentation/rewards-campaigns/templates/engagement-gamification/streak-campaign#count-campaign-wins-in-a-streak), such as a daily quiz. Its fields are also available as conditions in any event-based campaign.
+
 ### Why This Matters
 
 This gives you **complete control** over the events you track and process, allowing you to:

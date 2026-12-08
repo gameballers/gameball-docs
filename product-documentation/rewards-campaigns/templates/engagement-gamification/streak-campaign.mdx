@@ -53,6 +53,7 @@ Streak campaigns help you increase customer engagement by rewarding consecutive 
   - Purchases
   - Reviews
   - Website visits
+  - Plays or wins another campaign, such as a daily quiz (see [Count Campaign Wins in a Streak](#count-campaign-wins-in-a-streak))
 </Step>
 
 <Step title="Set the Streak Frequency">
@@ -94,6 +95,45 @@ Streak campaigns help you increase customer engagement by rewarding consecutive 
   </Frame>
 </Step>
 </Steps>
+
+---
+
+## Count Campaign Wins in a Streak
+
+A streak can grow when customers play or win another campaign, not only when they visit your store or complete an event. Pair a streak with a daily quiz, and the streak grows only on days the customer answers correctly. It resets when they answer wrong or skip a day.
+
+This trigger runs on the `campaign_achieved` event, which Gameball fires each time a customer completes a campaign.
+
+<Steps>
+  <Step title="Switch on the campaign_achieved event">
+    Go to **Settings > Admin Settings > Integrations: Events**, find `campaign_achieved` under **Gameball events**, and switch it on. You only need to do this once.
+
+    <Frame>
+      ![The campaign_achieved event and its keys in Settings, Events](/images/product-docs/product-releases/CL26.12.01/NGT-20-campaign-achieved-event-annotated.png)
+    </Frame>
+  </Step>
+  <Step title="Choose what counts and the campaign">
+    In the streak campaign, pick **Plays/wins a campaign** as the trigger. Choose the campaign from your live, scheduled, finished or draft campaigns, then choose what counts:
+
+    - **Wins only**
+    - **Every play**, with No Luck included
+
+    <Frame>
+      ![Choose what counts and the campaign for the streak trigger](/images/product-docs/product-releases/CL26.12.01/NGT-20-streak-trigger-step-1.png)
+    </Frame>
+  </Step>
+  <Step title="Review the trigger">
+    Check that the trigger shows **Plays/wins a campaign** with the campaign you chose.
+
+    <Frame>
+      ![The streak's Plays/wins a campaign trigger with the chosen campaign](/images/product-docs/product-releases/CL26.12.01/NGT-20-streak-trigger-step-2-annotated.png)
+    </Frame>
+  </Step>
+</Steps>
+
+<Note>
+The fields of the `campaign_achieved` event are also available as conditions in any event-based campaign. A campaign that listens to this event never triggers itself again.
+</Note>
 
 ---
 
@@ -194,6 +234,10 @@ Streak protection settings lock once the campaign goes live and cannot be change
 ## Related Articles
 
 <CardGroup cols={2}>
+<Card title="Create and Send Events" icon="bolt" href="/product-documentation/admin-settings/create-and-send-events">
+  Turn Gameball events on or off from Admin Settings.
+</Card>
+
 <Card title="Set Up a Reward Campaign" icon="gift" href="/product-documentation/rewards-campaigns/start-from-scratch/setup-reward-campaign">
   Learn the full setup process for creating and activating reward campaigns.
 </Card>

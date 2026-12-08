@@ -15,37 +15,64 @@ When creating segments with specific conditions and rules, you gain valuable ins
 
 ## How to Create Segments
 
-Creating a new segment is simple. Begin by identifying the criteria you want to target from your wide customer base. For instance, you can create a segment for female customers who have been active within the past 30 days and frequently visit a specific product category. Once these rules are configured, Gameball automatically identifies any customer who meets the criteria and adds them to the segment.
+Creating a new segment takes three steps: choose who is in, add the segment's details, then review and save. Begin by identifying the criteria you want to target from your customer base. For instance, you can create a segment for customers who have ordered before but not in the last 6 months. Once you save the segment, Gameball automatically identifies any customer who meets the criteria and adds them to the segment.
 
 <Steps>
-  <Step title="Open the Gameball Dashboard">
-    Go to the **Gameball dashboard**.
+  <Step title="Open Segments">
+    Go to the **Gameball dashboard** and navigate to **Customers** > **Segments**.
   </Step>
-  <Step title="Navigate to Segments">
-    Navigate to **Customers** > **Segments** tab.
-  </Step>
-  <Step title="Create a New Segment">
-    Click **Create New Segment**.
+  <Step title="Pick a template, or start from scratch">
+    Click **Create New Segment**. Choose **Blank segment** to start with no rules, or pick a ready-made template. Browse the **Suggested** templates or filter by goal: **Win back**, **Best customers**, **Grow**, **Points & rewards** and **Referrals**. You can also search templates by name. Examples include **Lapsed customers**, **Repeat buyers**, **Regulars at risk** and **One-time buyers**.
 
     <Frame>
-      <img src="/images/product-docs/customer-segmentation/create-segment-button.png" alt="Create new segment button" />
+    ![Create Segment window with a blank segment and templates grouped by goal](/images/product-docs/product-releases/CL26.12.02/P-CRM-4-segment-templates.png)
     </Frame>
-  </Step>
-  <Step title="Fill in General Information">
-    Fill in the segment's general information:
 
-    - **Segment Name:** Use a descriptive name, e.g., _Engaged Customers_.
-    - **Segment Tag Name:** Provide a short label, e.g., _Engaged_.
-    - **Color:** Choose a color for the tag.
+    You can change any condition of a template before you save.
+  </Step>
+  <Step title="Add conditions and watch the live count">
+    In **Who's In**, add the conditions that define the segment. Use **And** to require every condition, or **Or** to require at least one. Click **Add Condition** to add more.
+
+    A live count on the right shows how many customers match, and how much of your customer base that is. It updates as you add each condition. Every condition also appears there as a sentence, so you can check what the segment does before you save it.
 
     <Frame>
-      <img src="/images/product-docs/customer-segmentation/segment-general-info.png" alt="Segment general information" />
+    ![Who's In step with two conditions and a live count of matching customers](/images/product-docs/product-releases/CL26.12.02/P-CRM-4-segment-builder-step-1-annotated.png)
     </Frame>
+
+    {/* TODO: confirm how "Add Another Group of Customers" combines groups with the main conditions (AND/OR) before documenting it. */}
   </Step>
-  <Step title="Add Segmentation Rules">
-    Proceed to add segmentation rules using the rule engine described below.
+  <Step title="Search for a field, or browse by category">
+    Click a field to change it. Search for a field by name, or browse the categories on the left of the picker: **Popular**, **Orders**, **Loyalty**, **Profile**, **How They Found You**, **Engagement** and **Events**.
+
+    <Frame>
+    ![Field picker with a search box and field categories](/images/product-docs/product-releases/CL26.12.02/P-CRM-4-segment-builder-step-1-picker-annotated.png)
+    </Frame>
+
+    Custom attributes you send to Gameball are listed under **Profile**. **Events** lists every event your store sends, with the details you can filter by.
+  </Step>
+  <Step title="Add the segment's details">
+    Click **Continue**. Enter a **Name** for the segment, for example _Lapsed customers_. Gameball fills in a **Description** that reads from your conditions, and you can edit it.
+
+    <Frame>
+    ![Details step with the segment name and description](/images/product-docs/product-releases/CL26.12.02/P-CRM-4-segment-builder-step-2.png)
+    </Frame>
+
+    {/* TODO: confirm what the Advanced Settings section on the Details step contains (for example the segment tag name and color from the old builder). */}
+  </Step>
+  <Step title="Review and save">
+    Click **Continue** to open **Review & Save**. Check the customer count, the conditions and how often the segment updates, shown next to the segment name. Click **Edit** next to a section to change it, then click **Save Segment**.
+
+    <Frame>
+    ![Review and Save step showing the refresh rate, customer count and conditions](/images/product-docs/product-releases/CL26.12.02/P-CRM-4-segment-builder-step-3-annotated.png)
+    </Frame>
+
+    Saving a segment doesn't message anyone.
   </Step>
 </Steps>
+
+<Note>
+The new builder replaces the previous segment page for every account. You can open, edit and duplicate the segments you already have, and they open exactly as you saved them.
+</Note>
 
 ---
 
@@ -135,7 +162,7 @@ You can create a segment using a single or multiple conditions. Begin by creatin
 
 ## How Segments Refresh
 
-Segments update in one of two ways — instantly or on a schedule — determined automatically by the rules you configure. Every segment shows its refresh type in the segment creation screen, the segments listing, and the segment details page.
+Segments update in one of two ways — instantly or on a schedule — determined automatically by the rules you configure. Every segment shows its refresh type on the **Review & Save** step, the segments listing, and the segment details page.
 
 | Rule type | Refresh | Example |
 |---|---|---|
@@ -182,8 +209,8 @@ And in the segment creation screen next to the **Segment Rules** header:
   <Accordion title="How do you create multiple conditions under one segment?">
     After adding the first rule:
 
-    1. Click **Add Rule**.
-    2. Choose the correlation type between rules:
+    1. Click **Add Condition**.
+    2. Choose how conditions are joined:
        - **AND:** Customers must meet all rules.
        - **OR:** Customers must meet at least one rule.
     3. Repeat the rule setup process for each additional rule.
