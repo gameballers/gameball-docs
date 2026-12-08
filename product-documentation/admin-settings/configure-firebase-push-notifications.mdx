@@ -40,6 +40,14 @@ This article walks you through the steps to configure your Firebase account for 
 
 To ensure seamless integration and functionality for push notifications in your mobile app, follow these steps to set up Firebase:
 
+<Note>
+**Device tokens** are stored in your own system, not in Gameball. When a push notification needs to be delivered, Gameball sends a notification event to your webhook endpoint. Your server retrieves the customer's device token from your database and forwards the notification to the device via Firebase (or your push provider of choice).
+</Note>
+
+<Note>
+**Notification language priority:** Gameball selects the notification language in this order: (1) the customer's preferred language on their profile, (2) the language from the request headers at the time of the action — this signal is not available for scheduled pushes — (3) the account's default language.
+</Note>
+
 <Steps>
   <Step title="Access Firebase Settings in Gameball Admin Dashboard">
     Navigate to your Gameball Admin Dashboard > **Settings** > **Admin Settings**.
