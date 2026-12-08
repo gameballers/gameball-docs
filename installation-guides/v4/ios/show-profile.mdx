@@ -15,56 +15,22 @@ Use this when the customer taps **Rewards**, **My Points**, **Loyalty**, or any 
 ## Basic Usage
 
 <div className="security-banner">
-  <div className="security-banner-icon">🔒</div>
   <div className="security-banner-content">
-    <strong>Secure API Access:</strong> To benefit from v4.1 secure API endpoints, pass the <code>sessionToken</code> parameter when showing the profile widget (required in upcoming SDK v4). This enables automatic routing to v4.1 secure endpoints. <a href="/api-reference/introduction-v4.1">Learn more about v4.1 →</a>
+    <strong>Secure API Access:</strong> To benefit from v4.1 secure API endpoints, pass the <code>sessionToken</code> parameter when showing the profile widget. This enables automatic routing to v4.1 secure endpoints. <a href="/api-reference/introduction-v4.1">Learn more about v4.1 →</a>
   </div>
 </div>
 
-<CodeGroup>
-
-```swift Swift (Completion Handler)
+```swift
 import Gameball
 
 let request = ShowProfileRequest(
     customerId: "customer-123"
 )
 
-GameballApp.getInstance().showProfile(request, presentationStyle: .fullScreen) { success, errorMessage in
-    if success {
-        print("Profile displayed successfully")
-    } else {
-        print("Error: \(errorMessage ?? \"\")")
-    }
-}
+GameballApp.getInstance().showProfile(request, presentationStyle: .fullScreen)
 ```
 
-
-```swift Swift (With Session Token)
-let request = ShowProfileRequest(customerId: "customer-123")
-
-GameballApp.getInstance().showProfile(
-    request,
-    presentationStyle: .fullScreen,
-    sessionToken: "customer-token"
-) { _, _ in }
-```
-
-
-```swift Swift (Async/Await)
-import Gameball
-
-Task {
-    do {
-        let request = ShowProfileRequest(customerId: "customer-123")
-        try await GameballApp.getInstance().showProfile(request, presentationStyle: .fullScreen)
-    } catch {
-        print("Error: \(error.localizedDescription)")
-    }
-}
-```
-
-</CodeGroup>
+`showProfile` presents the widget itself and returns nothing; there is no completion handler.
 
 ---
 
@@ -80,11 +46,11 @@ Task {
 </ParamField>
 
 <ParamField body="hideNavigation" type="Bool">
-  Hides the widget's navigation bar. Defaults to `false`.
+  Hides the widget's navigation bar. When you don't set it, the widget's own default applies.
 </ParamField>
 
 <ParamField body="showCloseButton" type="Bool">
-  Displays a floating close button. Defaults to `false`.
+  Displays a floating close button. Defaults to `true`.
 </ParamField>
 
 <ParamField body="closeButtonColor" type="String">
@@ -93,7 +59,7 @@ Task {
 </ParamField>
 
 <ParamField body="sessionToken" type="String">
-  Optional per-request session token. Overrides the global SDK token. Required in upcoming SDK v4.
+  Optional session token, passed to `showProfile` rather than the request. The token you pass replaces the stored session token, and a call without one clears it. If you use session tokens, pass the token on every call.
 </ParamField>
 
 <ParamField body="mobile" type="String">
@@ -104,8 +70,12 @@ Task {
   Customer email address, used for channel merging.
 </ParamField>
 
+<ParamField body="lang" type="String">
+  Language for this presentation only, as a supported language code such as `"en"` or `"ar"`. See [Widget Language](#widget-language).
+</ParamField>
+
 <ParamField body="externalLinkCallback" type="((String) -> Void)">
-  Handler for links the widget tags with `gbExternalBrowser=true`. When provided, the link is delegated to your app; otherwise the SDK opens it in the system browser.
+  Handler for links to sites outside Gameball. When provided, the SDK passes these links to your app instead of opening them. Links the widget tags with `gbExternalBrowser=true` always open in the system browser.
 </ParamField>
 
 <ParamField body="widgetEventCallback" type="(([String: Any]?) -> Void)">
@@ -130,8 +100,22 @@ let request = ShowProfileRequest(
     openDetail: "details_earn"
 )
 
-GameballApp.getInstance().showProfile(request, presentationStyle: .fullScreen) { _, _ in }
+GameballApp.getInstance().showProfile(request, presentationStyle: .fullScreen)
 ```
+
+---
+
+### Presentation Styles
+
+`presentationStyle` takes any `UIModalPresentationStyle` and defaults to `.fullScreen`. Use `.pageSheet` for a card-like sheet, `.formSheet` for a centered modal on iPad, or `.automatic` to let the system choose:
+
+```swift
+GameballApp.getInstance().showProfile(request, presentationStyle: .pageSheet)
+```
+
+<Note>
+  The SDK presents the widget from your key window's root view controller, so you don't pass a view controller. If that root view controller is already presenting another screen, the widget doesn't appear, so dismiss that screen first.
+</Note>
 
 ---
 
@@ -144,7 +128,7 @@ let guestRequest = ShowProfileRequest(
     closeButtonColor: "#4CAF50"
 )
 
-GameballApp.getInstance().showProfile(guestRequest, presentationStyle: .pageSheet) { _, _ in }
+GameballApp.getInstance().showProfile(guestRequest, presentationStyle: .pageSheet)
 ```
 
 ---
@@ -158,7 +142,7 @@ let request = ShowProfileRequest(
     closeButtonColor: "#FF5733"
 )
 
-GameballApp.getInstance().showProfile(request, presentationStyle: .fullScreen) { _, _ in }
+GameballApp.getInstance().showProfile(request, presentationStyle: .fullScreen)
 ```
 
 ---
@@ -172,18 +156,18 @@ GameballApp.getInstance().showProfile(request, presentationStyle: .fullScreen) {
 ```swift
 let request = ShowProfileRequest(
     customerId: "customer-123",
-    hideNavigation: true,
-    openDetail: "details_earn"
+    openDetail: "details_earn",
+    hideNavigation: true
 )
 
-GameballApp.getInstance().showProfile(request, presentationStyle: .fullScreen) { _, _ in }
+GameballApp.getInstance().showProfile(request, presentationStyle: .fullScreen)
 ```
 
 ---
 
 ### Handle External Links
 
-Links the widget tags with `gbExternalBrowser=true` open in the system browser by default. Provide an `externalLinkCallback` to handle them yourself instead (for example, to open an in-app browser or route to a custom screen):
+Links to Gameball pages load inside the widget. Links to other sites open in the system browser by default. Provide an `externalLinkCallback` to handle those links yourself instead (for example, to open an in-app browser or route to a custom screen):
 
 ```swift
 let request = ShowProfileRequest(
@@ -194,11 +178,11 @@ let request = ShowProfileRequest(
     }
 )
 
-GameballApp.getInstance().showProfile(request, presentationStyle: .fullScreen) { _, _ in }
+GameballApp.getInstance().showProfile(request, presentationStyle: .fullScreen)
 ```
 
 <Note>
-  When `externalLinkCallback` is set, the SDK delegates the link to your app and does not open the system browser.
+  Links the widget tags with `gbExternalBrowser=true` always open in the system browser, even when `externalLinkCallback` is set.
 </Note>
 
 ---
@@ -214,8 +198,29 @@ let request = ShowProfileRequest(
     email: "customer@example.com"
 )
 
-GameballApp.getInstance().showProfile(request, presentationStyle: .fullScreen) { _, _ in }
+GameballApp.getInstance().showProfile(request, presentationStyle: .fullScreen)
 ```
+
+---
+
+### Widget Language
+
+Pass `lang` to show one presentation in a specific language:
+
+```swift
+let request = ShowProfileRequest(customerId: "customer-123", lang: "ar")
+GameballApp.getInstance().showProfile(request)
+```
+
+Or change the SDK's language for everything that doesn't pass its own `lang`, without calling `init` again:
+
+```swift
+GameballApp.getInstance().setLanguage("ar")
+```
+
+`setLanguage(_:)` also becomes the customer's preferred language and is synced to the profile of the last customer you initialized. Without `lang`, the widget uses the customer's preferred language, otherwise the language from `init` or `setLanguage(_:)`.
+
+Supported codes are `en`, `ar`, `fr`, `es`, `de`, `pt`, `pl`, `it`, `hu`, `zh-tw`, `nl`, `sv`, `no`, `dk` and `ja`, in any letter case. Any other code, including a regional variant such as `ar-EG`, falls back to `en`.
 
 ---
 
@@ -241,7 +246,7 @@ let request = ShowProfileRequest(
     }
 )
 
-GameballApp.getInstance().showProfile(request, presentationStyle: .fullScreen) { _, _ in }
+GameballApp.getInstance().showProfile(request, presentationStyle: .fullScreen)
 ```
 
 ### `gameCompleted` Metadata
@@ -290,23 +295,7 @@ class ProfileViewController: UIViewController {
             closeButtonColor: "#4CAF50"
         )
         
-        GameballApp.getInstance().showProfile(request, presentationStyle: .fullScreen) { success, errorMessage in
-            if let errorMessage = errorMessage {
-                self.showAlert(message: errorMessage)
-            } else if success {
-                print("Profile displayed")
-            }
-        }
-    }
-    
-    func showAlert(message: String) {
-        let alert = UIAlertController(
-            title: "Error",
-            message: message,
-            preferredStyle: .alert
-        )
-        alert.addAction(UIAlertAction(title: "OK", style: .default))
-        present(alert, animated: true)
+        GameballApp.getInstance().showProfile(request, presentationStyle: .fullScreen)
     }
 }
 ```
@@ -315,14 +304,13 @@ class ProfileViewController: UIViewController {
 
 ### SwiftUI Integration
 
+The SDK finds the view controller to present from, so a SwiftUI view only calls `showProfile`:
+
 ```swift
 import SwiftUI
 import Gameball
 
 struct ProfileView: View {
-    @State private var showError = false
-    @State private var errorMessage = ""
-    
     var body: some View {
         VStack {
             Button("View Rewards & Achievements") {
@@ -330,35 +318,15 @@ struct ProfileView: View {
             }
             .padding()
         }
-        .alert("Error", isPresented: $showError) {
-            Button("OK", role: .cancel) { }
-        } message: {
-            Text(errorMessage)
-        }
     }
     
     func showWidget() {
-        guard let vc = UIApplication.shared.windows.first?.rootViewController else {
-            return
-        }
-
         let request = ShowProfileRequest(
             customerId: "customer-123",
             showCloseButton: true
         )
 
-        Task {
-            do {
-                try await GameballApp.getInstance().showProfile(
-                    request,
-                    presentationStyle: .fullScreen,
-                    presentingViewController: vc
-                )
-            } catch {
-                errorMessage = error.localizedDescription
-                showError = true
-            }
-        }
+        GameballApp.getInstance().showProfile(request, presentationStyle: .fullScreen)
     }
 }
 ```
@@ -387,7 +355,7 @@ extension MainTabBarController: UITabBarControllerDelegate {
                 customerId: "customer-123"
             )
             
-            GameballApp.getInstance().showProfile(request, presentationStyle: .fullScreen) { _, _ in }
+            GameballApp.getInstance().showProfile(request, presentationStyle: .fullScreen)
             return false
         }
         

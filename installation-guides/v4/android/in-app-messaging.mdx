@@ -10,7 +10,7 @@ import InAppMessagingBeta from '/snippets/in-app-messaging-beta.mdx';
 
 # Display In-App Messages
 
-One call after you identify the customer, and the Gameball SDK draws your dashboard campaigns over the current Activity: slide-ups, modals, and full screens, triggered by session start or by the events you already send. In-app messaging needs **Gameball Android SDK 4.0.0** or later. It is entirely opt-in: until you call it, the module makes no requests, registers no callbacks, stores nothing, and draws nothing.
+One call after you identify the customer, and the Gameball SDK draws your dashboard campaigns over the current Activity: slide-ups, modals, and full screens, triggered by session start or by the events you already send. From SDK 4.1.0, game campaigns open the same way. It is entirely opt-in: until you call it, the module makes no requests, registers no callbacks, stores nothing, and draws nothing.
 
 For campaign options, triggers, filters, priority, cooldown, quiet hours, and how the analytics are defined, see [In-App Messaging Campaigns](/product-documentation/communication-campaigns/create-and-configure-in-app-messaging-campaigns).
 
@@ -20,57 +20,24 @@ For campaign options, triggers, filters, priority, cooldown, quiet hours, and ho
 
 | **Item** | Requirement |
 |---|---|
-| SDK | `com.github.gameballers:gb-mobile-android` 4.0.0 or later |
-| Android | minSdk 24 (Android 7.0), compileSdk 34, Kotlin 2.0+, AndroidX, Java/Kotlin target 17 |
-| Permissions | `INTERNET` only, declared by the SDK. In-app messaging adds no manifest entries or permissions |
-| Dependencies | None beyond the SDK's existing ones. Artwork loads through Picasso, and the module uses Kotlin coroutines, AppCompat, and Material |
-| Activity | Messages are drawn into the resumed Activity's content view. No Activity or Application parameter is needed |
+| SDK | `com.github.gameballers:gb-mobile-android` 4.0.0 or later. Game campaigns and campaigns that match any condition need 4.1.0 |
+| Android | The SDK's [requirements](/installation-guides/v4/android/getting-started), including minSdk 24 |
+| Permissions | None. In-app messaging adds no manifest entries or permissions |
 | Navigation | An `onNavigate` hook if your campaigns use `navigate` actions |
 
 ---
 
 ## Install
 
-Add the repositories to your project-level `settings.gradle`, and the dependency to your app-level `build.gradle`:
-
-```groovy settings.gradle
-dependencyResolutionManagement {
-  repositories {
-    google()
-    mavenCentral()
-    maven { url "https://jitpack.io" }
-    maven { url 'https://developer.huawei.com/repo/' }
-  }
-}
-```
+Add the SDK as described in [Getting Started](/installation-guides/v4/android/getting-started):
 
 ```groovy build.gradle
 dependencies {
-  implementation 'com.github.gameballers:gb-mobile-android:4.0.0'
+  implementation 'com.github.gameballers:gb-mobile-android:4.1.0'
 }
 ```
 
-For older Gradle setups, see [Getting Started](/installation-guides/v4/android/getting-started).
-
-<Warning>
-**Upgrading from 3.x?** SDK 4.0.0 raises the minimum SDK version to 24 (Android 7.0), so set `minSdk` to 24 or higher in your app module. Every 3.x call keeps its signature and behavior. See [Migration Notes](/installation-guides/v4/android/migration-notes).
-</Warning>
-
-Initialize the SDK in your `Application` and identify the customer as you do today. Both must happen before messaging starts.
-
-```kotlin
-val config = GameballConfig.builder()
-    .apiKey("your-api-key")
-    .lang("en")
-    .platform("android")
-    .build()
-GameballApp.getInstance(this).init(config)
-
-val customerRequest = InitializeCustomerRequest.builder()
-    .customerId("customer-123")
-    .build()
-GameballApp.getInstance(this).initializeCustomer(customerRequest, callback)
-```
+Then [initialize the SDK](/installation-guides/v4/android/initialize-sdk) in your `Application` and [identify the customer](/installation-guides/v4/android/initialize-profile) as you do today. Both must happen before messaging starts. Upgrading from 3.x? See [Migration Notes](/installation-guides/v4/android/migration-notes).
 
 ---
 
@@ -94,18 +61,36 @@ gameball.startInAppMessaging("customer-123");
 
 | **Parameter** | Type | Default | Meaning |
 |---|---|---|---|
-| `customerId` | `String` | Required | Whose campaigns to sync and to whom analytics are attributed. Starting again with a different ID refetches campaigns and resets frequency history for the new customer. Starting again with the same ID keeps the running session and replaces your hooks. A blank ID is ignored with a log line. |
+| `customerId` | `String` | Required | Whose campaigns to show. Starting again with a different ID refetches campaigns and resets frequency history for the new customer. Starting again with the same ID keeps the running session and replaces your hooks. A blank ID is ignored. |
 | `options` | `InAppMessagingOptions?` | `null` | Hooks and settings, built with `InAppMessagingOptions.builder()`. `sessionTimeoutSeconds` and `appVersion` keep their values from the first start until you call `stopInAppMessaging()`. |
 
 <Note>
-**Start early.** The SDK learns which Activity to draw into from lifecycle callbacks it registers when you start messaging. If you start after the current Activity has resumed, for example from a login callback, the first message waits until an Activity next resumes, and the log shows `no Activity available; campaign N deferred`. When the customer is already known at launch, start messaging in `Application.onCreate`.
+**Start early.** The SDK learns which Activity to draw into when an Activity resumes after you start messaging. If you start after the current Activity has resumed, for example from a login callback, the first message waits until an Activity next resumes. When the customer is already known at launch, start messaging in `Application.onCreate`.
 </Note>
 
-`stopInAppMessaging()` dismisses anything on screen, clears stored personalization values, sends pending analytics (waiting at most 800 ms), and unregisters the lifecycle callbacks. Call it on logout. Cached campaigns and frequency history stay on the device for that customer: the same customer picks them up after signing back in, and the next customer to start discards them. Analytics not sent in time go out after messaging starts again. Calling it when messaging was never started is safe, and `isInAppMessagingStarted()` reports the state.
+Call `stopInAppMessaging()` on logout. It dismisses anything on screen and sends pending analytics. The customer's cached campaigns and frequency history stay on the device, so the same customer picks them up after signing back in; another customer never sees them. Calling it when messaging was never started is safe, and `isInAppMessagingStarted()` reports the state.
 
 <Info>
 Identifying a different customer through `initializeCustomer` while messaging runs switches the module to that customer automatically, and keeps your options.
 </Info>
+
+---
+
+## Game Campaigns
+
+From SDK 4.1.0, a game campaign launched as an App Popup (Spin the Wheel, Quiz, Scratch & Win, and the other Gameball games) arrives with your in-app messages and opens on its own trigger. There is nothing extra to integrate. See [Launch a Game as an App Popup](/product-documentation/rewards-campaigns/launch-game-campaign-app-popup).
+
+- It opens as a card or a full screen, as the campaign sets, and shows only once the game has loaded. A game that doesn't load is dropped quietly and offered again at its next trigger.
+- The SDK adds a close button. Back, a tap outside the card, and the game's own close button also close it.
+- It follows the same rules as messages: its trigger and conditions, repeat setting, minimum interval, the time between campaigns, and quiet hours.
+- After the customer plays, it isn't offered again until the next sync.
+- It opens only from a fresh sync, never from cached campaigns.
+- It reports nothing to in-app message analytics; Gameball records the play itself.
+- It reaches your `observer` and `beforeDisplay` hooks like a message, with `campaignId` `0` and no header, body, or buttons. Returning `LATER` or `DISCARD` holds or drops it.
+
+<Warning>
+Screen triggers don't fire in mobile apps. Use **When the app opens** or **When a custom event happens**.
+</Warning>
 
 ---
 
@@ -151,7 +136,7 @@ gameball.startInAppMessaging("customer-123", options);
 
 | **Builder method** | Signature | Meaning |
 |---|---|---|
-| `beforeDisplay` | `(InAppMessage) -> DisplayDecision` | `SHOW` displays now. `LATER` parks the message in the pending slot, and the SDK shows it at the next retry without calling `beforeDisplay` again. `DISCARD` drops it for this occurrence. |
+| `beforeDisplay` | `(InAppMessage) -> DisplayDecision` | `SHOW` displays now. `LATER` holds the message, and the SDK shows it at the next retry without calling `beforeDisplay` again. `DISCARD` drops it for this occurrence. |
 | `onAction` | `(InAppMessage, InAppMessageButton?, GameballMessageAction) -> Boolean` | Return `true` when you handled the tap, `false` for built-in handling. The SDK reports the click whatever you return and closes the message once your hook returns. `button` is `null` when the message itself was tapped. Closing a message with the close button, a swipe, Back, or auto-dismiss does not call it. |
 | `onNavigate` | `(String, Map<String, Any?>?) -> Unit` | Receives `navigate` actions after the message closes. The route is a bare name with no leading slash. Without it, the SDK logs a warning and does nothing. |
 | `observer` | `(InAppMessage) -> Unit` | Called for every selected message before `beforeDisplay`, so it also sees messages you then defer or discard. |
@@ -171,7 +156,7 @@ To keep messages off screen for a whole flow such as checkout, return `DISCARD`.
 - `buttons` (`List<InAppMessageButton>`): always empty for a slide-up
 - `isTest` (`Boolean`): `true` for a dashboard test send, which displays normally and reports no analytics but still counts toward this device's frequency history
 
-`header`, `body`, and button text are the campaign's copy before personalization, so they can contain `{token}` placeholders. Styling is applied by the SDK and is not exposed to the host.
+`header`, `body`, and button text are the campaign's copy before personalization, so they can contain `{token}` placeholders. For a game campaign, see [Game Campaigns](#game-campaigns).
 
 ---
 
@@ -187,13 +172,13 @@ To keep messages off screen for a whole flow such as checkout, return `DISCARD`.
 
 A campaign action this version does not support, such as **request push permission**, reaches your hook as `Dismiss` and closes the message.
 
-When the SDK runs a `Navigate` action itself, it first sends pending analytics, waiting at most 800 ms, and then calls `onNavigate`. A built-in `OpenUrl` opens immediately, and the same flush runs alongside it. Analytics are stored on the device either way, so a click that is not sent in time goes out with a later batch.
-
 ---
 
 ## Events and Purchases
 
 Events you already send through `sendEvent` reach the trigger engine automatically, metadata included, so campaign filters work on them. The event name must match the campaign's event name exactly, including letter case. A filter on a property the event does not carry fails, and number comparisons accept numbers or numeric strings, so send numbers as numbers where a campaign compares them.
+
+When a campaign has several conditions, the dashboard sets whether all of them must match or any one is enough. Campaigns set to match any need SDK 4.1.0, which also applies **Greater than**, **Less than**, and **Between** conditions that earlier versions ignored.
 
 ```kotlin
 gameball.sendEvent(
@@ -232,31 +217,19 @@ A blank `customerId` is reported to `callback` as an error, and nothing is sent.
 
 ## Language
 
-There is no separate language setting for messages. Each sync requests the customer's preferred language when your app set one, otherwise the `lang` you passed to `init`, and an unsupported code falls back to `en`. If you change the language with `setLanguage`, messages follow it from the next sync. Message copy comes from the campaign; the SDK's only built-in text, the close button's accessibility label, ships in English and Arabic.
-
-Layouts use start and end alignment, so they mirror when your Activity's layout direction is right-to-left. The SDK does not change direction based on the message language.
-
-<Warning>
-An SDK cannot force `android:supportsRtl`. Declare it in your own manifest if you serve right-to-left languages, or the layout will not mirror.
-</Warning>
+Messages use the customer's preferred language when your app set one, otherwise the `lang` you passed to `init`, and an unsupported code falls back to `en`; after `setLanguage`, they follow the new language from the next sync. Layouts mirror when your Activity's layout direction is right-to-left, so declare `android:supportsRtl="true"` in your manifest if you serve right-to-left languages.
 
 ---
 
 ## Personalization
 
-Campaign text can contain placeholders such as `{player_name}` and `{points_balance}` in the header, body, and button labels. See [In-App Messaging Campaigns](/product-documentation/communication-campaigns/create-and-configure-in-app-messaging-campaigns) for the list. Just before a message with a placeholder shows, the SDK fetches the customer's current values, waiting at most 2 seconds, and reuses them for up to 60 seconds. Every event or purchase you send clears that cache, so a points balance reflects the action that triggered the message. The SDK removes any placeholder it cannot fill, and the message still shows.
-
-Your hooks receive the text before substitution.
+Campaign text can contain placeholders such as `{player_name}` and `{points_balance}`; see [In-App Messaging Campaigns](/product-documentation/communication-campaigns/create-and-configure-in-app-messaging-campaigns) for the list. Just before a message shows, the SDK fills them with the customer's current values and removes any it can't fill, and the message still shows. Your hooks receive the text before substitution.
 
 ---
 
 ## Push Permission
 
-In-app messages cannot request notification permission in this version. A campaign button set to **request push permission** closes the message, and the SDK logs `action type 'request_push_permission' is not implemented`.
-
-<Tip>
-To ask for notification permission from a message, give the button a `navigate` action and request `POST_NOTIFICATIONS` in your `onNavigate` handler.
-</Tip>
+In-app messages can't request notification permission in this version: a button set to **request push permission** closes the message. To ask from a message, give the button a `navigate` action and request `POST_NOTIFICATIONS` in your `onNavigate` handler.
 
 ---
 
@@ -266,22 +239,17 @@ The campaign rules themselves are described in [In-App Messaging Campaigns](/pro
 
 | **Topic** | In this SDK |
 |---|---|
-| Sessions | Foreground and background are derived from the count of started Activities, so navigation and rotation never look like a session break. A resume after more than the session timeout starts a new session and re-syncs. |
-| Sync and cache | Campaigns and account settings are fetched at session start and cached. The cache is read only when the sync fails. Storage is customer-scoped. |
-| Message types | A slide-up sits at the top or bottom edge, leaves your app usable, and carries no buttons. Swiping it toward its own edge closes it, and it closes itself after 8 seconds unless the campaign sets another time. A modal is a card over a dimmed background with up to two buttons. A full screen is opaque, with stacked full-width buttons. Campaign types this version cannot draw are skipped, so a lower-priority campaign can show instead. |
-| Where it draws | Into the resumed Activity's `android.R.id.content`, resolved fresh at each presentation. No overlay permission is used. A full screen is opaque and fills that view. On an edge-to-edge host, its background and image-only artwork run behind the system bars while text, buttons, and the close button stay clear of them. On any other host, it sits below the status bar. |
-| Back button | Modal and full screen consume the system Back button: Back closes the message and does not reach your Activity. On a `ComponentActivity` this goes through `OnBackPressedDispatcher` and works with predictive back. On any other Activity the SDK falls back to a key listener, which stops working once you opt in to predictive back. A slide-up does not intercept Back. |
-| Theme | Messages inflate under the SDK's own Material theme wrapper, so a non-Material host theme cannot crash them. Colors a campaign leaves unset follow your theme. |
-| One at a time | One message on screen and a single pending slot, held in memory. A message that cannot show yet, because you returned `LATER`, the profile widget is open, no Activity is resumed, or a full screen is waiting for its orientation, is retried when an Activity resumes (including after rotation or a return to the foreground) and when the widget closes. The retry rechecks expiry, frequency, artwork, quiet hours, and cooldown, and drops the message if it no longer qualifies. A newer deferral replaces an older one. |
-| Profile widget | Nothing draws over the Gameball profile widget. A message selected while it is open waits and is retried when it closes. |
-| Priority | Each trigger shows at most one campaign: the highest priority wins, and ties go to the order set in the dashboard. Other eligible campaigns for that trigger are not kept. |
-| Cooldown and quiet hours | Both come from the account settings. The cooldown is the minimum time between any two messages, measured from the last impression, and defaults to 30 seconds. Quiet hours are compared against UTC, not the device's local time. A trigger that falls inside quiet hours or the cooldown is dropped, not deferred. |
-| Orientation | A full screen authored for portrait or landscape logs *deferred until rotation* and displays when an Activity next resumes in a matching orientation. If your Activity handles orientation changes itself with `android:configChanges`, it is not recreated on rotation, so the message waits until an Activity next resumes. |
-| Artwork | Prefetched at sync with a 5-second budget. A campaign whose image or icon has not loaded is skipped, and a lower-priority campaign can take the slot. Failed URLs are retried at most every 30 seconds, when a trigger fires. `http://` artwork gets a warning in the log and fails wherever cleartext traffic is blocked, so serve artwork over HTTPS. |
-| Impressions | Recorded on the first pre-draw pass, which is also when auto-dismiss starts. A message closed before it draws is not counted. |
-| Analytics | Impression, click (with the button ID, and the URL for `OpenUrl`), and dismiss, each with a stable event ID. A dismissal that follows a tap is not counted. Sent every 30 seconds, at 10 queued events, and when the app goes to the background, 50 events per request. The queue is stored on the device after every change and keeps at most 500 events. Test sends report nothing. |
-| Accessibility | All text is in sp, slide-up copy is clamped to three lines, long modal copy scrolls inside the card with the buttons reachable, and animator scale 0 disables entry animations. |
-| GIF artwork | Shows its first frame only in this version. |
+| Sessions | A session starts when messaging starts, and again when the app returns from the background after more than the session timeout; each one re-syncs campaigns. Moving between screens and rotating don't start one. From 4.1.0, session-start campaigns follow their repeat setting and minimum interval. |
+| Sync and cache | If a sync fails, the last campaigns cached for this customer are used. Game campaigns are never taken from the cache. |
+| Message types | A slide-up sits at the top or bottom edge, leaves your app usable, has no buttons, and closes when swiped toward its edge or when its display time ends. A modal is a card over a dimmed background with up to two buttons. A full screen is opaque, with stacked buttons. Campaign types this version can't draw are skipped. |
+| Where it draws | Messages draw into the resumed Activity's content view. Game campaigns cover the whole window, app bar and status bar included. No overlay permission is used. |
+| Back button | Back closes a modal, a full screen, or a game and doesn't reach your Activity; a slide-up doesn't intercept it. On a `ComponentActivity` this works with predictive back; on any other Activity it stops working once you opt in to predictive back. |
+| One at a time | One message or game on screen, and one waiting. A message that can't show yet (you returned `LATER`, the profile widget is open, or no Activity is resumed) is retried when an Activity resumes and when the widget closes. A newer one waiting replaces an older one, and one that no longer qualifies is dropped. |
+| Priority | Each trigger shows its highest-priority campaign, and ties go to the order set in the dashboard. From 4.1.0, the next campaign for the same trigger waits its turn and shows after the first closes and the time between campaigns has passed. |
+| Cooldown and quiet hours | Both come from the account settings. A trigger that fires inside the cooldown or quiet hours is dropped, not deferred. From 4.1.0, quiet hours use the device's local clock. |
+| Orientation | A full screen authored for portrait or landscape waits until an Activity resumes in that orientation. From 4.1.0, a message or game that's open when the screen rotates comes back on the new screen. |
+| Artwork | A campaign whose image hasn't loaded is skipped, so a lower-priority campaign can show instead. Serve artwork over HTTPS. GIFs show their first frame. |
+| Analytics | Impressions, clicks, and dismissals are reported automatically and kept on the device until sent. Test sends and game campaigns report nothing. |
 
 ---
 
@@ -305,7 +273,7 @@ GameballApp.setInAppMessagingLogging(true);
 adb logcat -s GameballIAM
 ```
 
-Errors thrown while starting or stopping messaging are logged under the `GameballApp` tag instead.
+Errors thrown while starting or stopping messaging are logged under the `GameballApp` tag instead. Messages appear in the log by campaign ID, and game campaigns as `game:<id>`.
 
 | **Log line** | Meaning |
 |---|---|
@@ -313,17 +281,13 @@ Errors thrown while starting or stopping messaging are logged under the `Gamebal
 | `sync failed (<reason>); falling back to the cache` | The sync failed, so the last cached campaigns for this customer are in use. When the device is offline, `sync could not reach the backend: …` comes first. |
 | `sync failed (401 - the API key was rejected); …` | Check the API key you pass to `init`. |
 | `sync failed (404 - the backend does not know this customer yet); …` | The customer does not exist in Gameball yet. Start messaging after `initializeCustomer` succeeds. |
-| `sync failed (422 - the customer is deactivated); …` | The customer is deactivated. |
 | `no Activity available; campaign N deferred` | No resumed Activity was known when the message was ready. It shows when an Activity next resumes. |
-| `campaign N deferred: <reason>` | The message waits in the pending slot. The reason is `the host asked to defer it`, `the host's widget is open`, `another message is already showing`, or `no surface was available`. |
-| `campaign N wants PORTRAIT; deferred until rotation` | A full screen is waiting for a matching orientation (`PORTRAIT` or `LANDSCAPE`). |
-| `pending campaign N is no longer eligible; dropped` | At retry, the waiting message failed a rule such as the cooldown or quiet hours. |
+| `campaign N deferred: <reason>` | The message waits its turn. The reason is `the host asked to defer it`, `the host's widget is open`, `another message is already showing`, `no surface was available`, or, from 4.1.0, `campaign <id> took this trigger first`. |
 | `inside the Ns display floor; nothing selected` | The account cooldown has not passed since the last message. |
-| `inside quiet hours; suppressing N eligible campaign(s)` | The account's quiet hours, compared in UTC, cover the current time. |
-| `artwork failed to load: <url> (<error>)` | The image did not load, so the campaign is skipped until a retry succeeds. |
-| `artwork is served over cleartext http and will fail on API 28+: <url> - the campaign using it will never display` | The campaign's image is not HTTPS. Fix it in the dashboard. |
+| `inside quiet hours; suppressing N eligible campaign(s)` | The account's quiet hours cover the current time. |
+| `artwork failed to load: <url> (<error>)` | The image did not load, so the campaign is skipped until a retry succeeds. Serve artwork over HTTPS. |
 | `campaign wants route '<route>' but no navigator is set` | Add `onNavigate` to your options. |
-| `action type '<type>' is not implemented` | The campaign uses an action this SDK version does not support, such as `request_push_permission`. |
+| `campaign game:<id> never became ready; removed unshown` | The game didn't load. It's offered again at its next trigger. |
 
 <Note>
 **Nothing shows at all?** Check in order:
@@ -332,7 +296,7 @@ Errors thrown while starting or stopping messaging are logged under the `Gamebal
 - `init` ran with the API key, and the customer is initialized.
 - `startInAppMessaging` was called with a non-blank ID.
 - `parsed X/Y campaigns` shows a usable campaign, and no `sync failed` line appears.
-- The campaign is live, targets Android, and the customer is in its audience.
+- The campaign is live, targets Android, and the customer is in its audience. A game campaign opens **When the app opens** or **When a custom event happens**.
 - Its artwork loads over HTTPS.
 - The account cooldown or quiet hours are not suppressing it.
 - The customer has not already seen it.
@@ -344,15 +308,7 @@ A fresh customer ID resets frequency history while you test.
 
 ## ProGuard and R8
 
-If you minify, keep the SDK and Gson as the SDK's README already recommends:
-
-```proguard proguard-rules.pro
--keep class com.gameball.gameball.** { *; }
--keep class com.gameball.gameball.model.** { *; }
--keepattributes Signature
--keepattributes *Annotation*
--keep class com.google.gson.** { *; }
-```
+If you minify, add the keep rules from [Getting Started](/installation-guides/v4/android/getting-started).
 
 ---
 
@@ -367,7 +323,7 @@ If you minify, keep the SDK and Gson as the SDK's README already recommends:
 | Hooks | `fun interface BeforeDisplayHook`, `MessageActionHook`, `MessageNavigationHook`, `MessageObserver` |
 | Decision | `enum class DisplayDecision { SHOW, LATER, DISCARD }` |
 | Actions | `sealed class GameballMessageAction`: `Dismiss`, `OpenUrl(url, external)`, `Navigate(route, arguments)` |
-| Message model | `data class InAppMessage(campaignId: Int, variationId: Int?, name: String?, messageType: Int, header: String?, body: String?, buttons: List<InAppMessageButton>, isTest: Boolean)` |
+| Message model | `data class InAppMessage(campaignId: Int, variationId: Int?, name: String?, messageType: Int, header: String?, body: String?, buttons: List<InAppMessageButton>, isTest: Boolean)`. For a game campaign, `campaignId` is `0` and there's no header, body, or buttons |
 | Button model | `data class InAppMessageButton(id: String, text: String)` |
 | Purchase | `fun logPurchase(customerId: String, productId: String, price: Double, currency: String, quantity: Int = 1, properties: Map<String, Any>? = null, callback: Callback<Boolean>? = null, sessionToken: String? = null)`, with `@JvmOverloads` |
 | Logging | `GameballApp.inAppMessagingLogging: Boolean` (static; Java `GameballApp.setInAppMessagingLogging(boolean)` and `getInAppMessagingLogging()`) |
@@ -378,10 +334,10 @@ If you minify, keep the SDK and Gson as the SDK's README already recommends:
 
 <Steps>
   <Step title="Upgrade the SDK">
-    `com.github.gameballers:gb-mobile-android:4.0.0` and `minSdk` 24 or higher.
+    `com.github.gameballers:gb-mobile-android:4.1.0`, which game campaigns need.
   </Step>
   <Step title="Initialize and identify">
-    `init` with the production API key in `Application.onCreate`, then `initializeCustomer`.
+    [Initialize the SDK](/installation-guides/v4/android/initialize-sdk) with the production API key in `Application.onCreate`, then [identify the customer](/installation-guides/v4/android/initialize-profile).
   </Step>
   <Step title="Start and stop messaging">
     `startInAppMessaging(customerId, options)` as early as the customer is known, and `stopInAppMessaging()` on logout.
@@ -392,8 +348,8 @@ If you minify, keep the SDK and Gson as the SDK's README already recommends:
   <Step title="Declare RTL support">
     `android:supportsRtl="true"` if you serve right-to-left languages.
   </Step>
-  <Step title="Add keep rules and test">
-    ProGuard keep rules in place for release builds, then run one campaign end to end on a fresh customer ID with `adb logcat -s GameballIAM` open, in a debuggable build or with `GameballApp.inAppMessagingLogging = true`.
+  <Step title="Test a message and a game">
+    With the ProGuard keep rules in place for release builds, run one message campaign and one game campaign end to end on a fresh customer ID, with `adb logcat -s GameballIAM` open in a debuggable build or with `GameballApp.inAppMessagingLogging = true`. Confirm the game opens on its trigger and isn't offered again after a play until the next sync.
   </Step>
 </Steps>
 

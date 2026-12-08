@@ -15,13 +15,12 @@ This step links all Gameball activity to the correct player profile.
 Use `initializeCustomer` whenever a user logs in, registers, or updates their information.
 
 <div className="security-banner">
-  <div className="security-banner-icon">🔒</div>
   <div className="security-banner-content">
-    <strong>Secure API Access:</strong> To benefit from v4.1 secure API endpoints, pass the <code>sessionToken</code> parameter when calling methods (required in upcoming SDK v4). This enables automatic routing to v4.1 secure endpoints. <a href="/api-reference/introduction-v4.1">Learn more about v4.1 →</a>
+    <strong>Secure API Access:</strong> To benefit from v4.1 secure API endpoints, pass the <code>sessionToken</code> parameter when calling methods. This enables automatic routing to v4.1 secure endpoints. <a href="/api-reference/introduction-v4.1">Learn more about v4.1 →</a>
   </div>
 </div>
 
-```swift Swift (Completion Handler)
+```swift
 import Gameball
 
 do {
@@ -37,10 +36,10 @@ do {
 
     let request = try InitializeCustomerRequest(
         customerId: "customer-123",
-        email: "john@example.com",
-        mobile: "+1234567890",
         customerAttributes: attributes,
-        referralCode: "REF123"   // Optional
+        referralCode: "REF123",   // Optional
+        email: "john@example.com",
+        mobile: "+1234567890"
     )
 
     GameballApp.getInstance().initializeCustomer(request) { response, errorMessage in
@@ -52,25 +51,6 @@ do {
     }
 } catch {
     print("Validation error: \(error.localizedDescription)")
-}
-```
-
-```swift Swift(Asyn/Await)
-import Gameball
-
-Task {
-    do {
-        let attributes = CustomerAttributes(displayName: "John Doe")
-        let request = try InitializeCustomerRequest(
-            customerId: "customer-123",
-            customerAttributes: attributes
-        )
-
-        let response = try await GameballApp.getInstance().initializeCustomer(request)
-        print("Customer initialized: \(response.gameballId)")
-    } catch {
-        print("Error: \(error.localizedDescription)")
-    }
 }
 ```
 
@@ -107,24 +87,44 @@ Task {
 </ParamField>
 
 <ParamField body="isGuest" type="Bool">
-  Indicates if this user is a guest session (default: false).
+  Ignored. Since SDK 3.3.2 every customer is registered as a regular customer. To show the widget before login, use [guest mode](/installation-guides/v4/ios/show-profile#guest-mode) instead.
 </ParamField>
 
 <ParamField body="sessionToken" type="String">
-  Optional override for global session token for this request only. Required in upcoming SDK v4.
+  Optional session token, passed to `initializeCustomer` rather than the request. The token you pass replaces the stored session token, and a call without one clears it. If you use session tokens, pass the token on every call.
 </ParamField>
 
 ---
 
 ## 3. Validation Rules
 
-InitializeCustomerRequest validates:
+The `InitializeCustomerRequest` initializer throws a `GameballError` before anything is sent:
 
-- customerId cannot be empty
-- If pushProvider is provided → deviceToken is required
-- If deviceToken is provided → pushProvider is required
+- `emptyCustomerId`: `customerId` is empty.
+- `missingDeviceToken`: `pushProvider` is set without a `deviceToken`.
+- `missingPushProvider`: `deviceToken` is set without a `pushProvider`.
 
-If validation fails, the SDK returns an error before sending the request.
+```swift
+do {
+    let request = try InitializeCustomerRequest(
+        customerId: "customer-123",
+        deviceToken: "fcm-token",
+        pushProvider: .firebase
+    )
+
+    GameballApp.getInstance().initializeCustomer(request) { response, errorMessage in
+        if let errorMessage = errorMessage {
+            print("Gameball error: \(errorMessage)")
+        }
+    }
+} catch GameballError.emptyCustomerId {
+    print("Customer ID cannot be empty")
+} catch GameballError.missingDeviceToken, GameballError.missingPushProvider {
+    print("Set deviceToken and pushProvider together")
+} catch {
+    print("Validation error: \(error.localizedDescription)")
+}
+```
 
 ---
 
@@ -158,7 +158,7 @@ You can enrich customer profiles with additional metadata.
     Format: YYYY-MM-DD.
   </ParamField>
    <ParamField body="preferredLanguage" type="String">
-    Language code.
+    Language code, sent to Gameball as passed. The SDK and the widget use it when it's a [supported code](/installation-guides/v4/ios/initialize-sdk#2-configuration-parameters), otherwise `en`.
   </ParamField>
    <ParamField body="customAttributes" type="[String: String]">
     Custom key-value pairs.
@@ -174,36 +174,19 @@ You can enrich customer profiles with additional metadata.
 
 ### With Push Notifications
 
+Pass the token from your push provider with the matching `pushProvider`. To get a Firebase or Huawei token, see [Push Notifications](/installation-guides/v4/ios/push-notifications).
+
 ```swift
-import Gameball
-import UserNotifications
+do {
+    let request = try InitializeCustomerRequest(
+        customerId: "customer-123",
+        deviceToken: fcmToken,   // From Firebase Messaging
+        pushProvider: .firebase
+    )
 
-// Ask for notification permission
-UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
-    if granted {
-        DispatchQueue.main.async {
-            UIApplication.shared.registerForRemoteNotifications()
-        }
-    }
-}
-
-func application(
-    _ application: UIApplication,
-    didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data
-) {
-    let token = deviceToken.map { String(format: "%02.2hhx", $0) }.joined()
-
-    do {
-        let request = try InitializeCustomerRequest(
-            customerId: "customer-123",
-            deviceToken: token,
-            pushProvider: .firebase
-        )
-
-        GameballApp.getInstance().initializeCustomer(request) { _, _ in }
-    } catch {
-        print("Token validation error: \(error.localizedDescription)")
-    }
+    GameballApp.getInstance().initializeCustomer(request) { _, _ in }
+} catch {
+    print("Token validation error: \(error.localizedDescription)")
 }
 ```
 
@@ -228,25 +211,6 @@ func registerCustomerWithReferral(customerId: String, referralCode: String) {
 
 ---
 
-### Guest User
-
-```swift
-func initializeGuestUser(sessionId: String) {
-    do {
-        let request = try InitializeCustomerRequest(
-            customerId: "guest_\(sessionId)",
-            isGuest: true
-        )
-
-        GameballApp.getInstance().initializeCustomer(request) { _, _ in }
-    } catch {
-        print("Validation error: \(error.localizedDescription)")
-    }
-}
-```
-
----
-
 ### Full Customer Profile Example
 
 ```swift
@@ -257,29 +221,27 @@ func initializeFullProfile() {
             firstName: "John",
             lastName: "Doe",
             email: "john@example.com",
-            mobile: "+1234567890",
             gender: "M",
+            mobile: "+1234567890",
             dateOfBirth: "1990-01-15",
             joinDate: "2024-01-01",
-            preferredLanguage: "en"
+            preferredLanguage: "en",
+            customAttributes: [
+                "favoriteCategory": "electronics"
+            ],
+            additionalAttributes: [
+                "segment": "premium",
+                "source": "ios_app",
+                "city": "New York",
+                "country": "USA"
+            ]
         )
-
-        attributes.customAttributes = [
-            "favoriteCategory": "electronics"
-        ]
-
-        attributes.additionalAttributes = [
-            "segment": "premium",
-            "source": "ios_app",
-            "city": "New York",
-            "country": "USA"
-        ]
 
         let request = try InitializeCustomerRequest(
             customerId: "customer-123",
+            customerAttributes: attributes,
             email: "john@example.com",
-            mobile: "+1234567890",
-            customerAttributes: attributes
+            mobile: "+1234567890"
         )
 
         GameballApp.getInstance().initializeCustomer(request) { _, _ in }

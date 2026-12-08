@@ -1,7 +1,7 @@
 ---
 title: "How Do I Initialize the Android SDK (v4)?"
 sidebarTitle: "Initialize SDK"
-description: "Configure and initialize Gameball Android SDK v4.0.0"
+description: "Configure and initialize Gameball Android SDK v4.1.0"
 ---
 
 Before you can register customers, track events, or show the profile widget, you must initialize the **Gameball Android SDK** with your configuration.
@@ -15,9 +15,8 @@ Initialization is typically done once in your `Application` class.
 Create (or update) your `Application` class and initialize Gameball in `onCreate`.
 
 <div className="security-banner">
-  <div className="security-banner-icon">🔒</div>
   <div className="security-banner-content">
-    <strong>Secure API Access:</strong> To benefit from v4.1 secure API endpoints, pass the <code>sessionToken</code> parameter during SDK initialization (required in upcoming SDK v4). This enables automatic routing to v4.1 secure endpoints. <a href="/api-reference/introduction-v4.1">Learn more about v4.1 →</a>
+    <strong>Secure API Access:</strong> To benefit from v4.1 secure API endpoints, pass the <code>sessionToken</code> parameter during SDK initialization. This enables automatic routing to v4.1 secure endpoints. <a href="/api-reference/introduction-v4.1">Learn more about v4.1 →</a>
   </div>
 </div>
 
@@ -63,14 +62,18 @@ public class MyApplication extends Application {
 
 </CodeGroup>
 
+<Note>
+Initialize the SDK in `Application.onCreate`. From SDK 4.1.0, push tap detection starts in `init`, so this is how the SDK sees the tap that cold-starts your app. See [Track Push Clicks](/installation-guides/v4/android/push-notifications#track-push-clicks).
+</Note>
+
 <Tip>
-  Make sure your `Application` class is registered in your `AndroidManifest.xml`:
+Make sure your `Application` class is registered in your `AndroidManifest.xml`:
 
-  \<application
-
-  android:name=".MyApplication"
-
-  ... \>
+```xml
+<application
+    android:name=".MyApplication"
+    ... >
+```
 </Tip>
 
 ---
@@ -82,11 +85,11 @@ public class MyApplication extends Application {
 </ParamField>
 
 <ParamField body="lang" type="string" required>
-  Language code for SDK localization (for example, "en", "ar", "fr"). Required.
+  Language code for SDK localization. Supported codes: `en`, `ar`, `fr`, `es`, `de`, `pt`, `pl`, `it`, `hu`, `zh-tw`, `nl`, `sv`, `no`, `dk`, and `ja`, in any letter case. Any other code falls back to `en`. Required.
 </ParamField>
 
 <ParamField body="platform" type="string">
-  Platform identifier. Defaults to `"android"`.
+  Platform identifier.
 </ParamField>
 
 <ParamField body="shop" type="string">
@@ -94,7 +97,7 @@ public class MyApplication extends Application {
 </ParamField>
 
 <ParamField body="sessionToken" type="string">
-  Optional Session Token used for secure authentication and automatic v4.1 endpoint routing. Required in upcoming SDK v4.
+  Optional session token used for secure authentication and automatic v4.1 endpoint routing. Methods that take a `sessionToken` replace the stored token, and a call without one clears it.
 </ParamField>
 
 ### Validation Rules
@@ -110,26 +113,13 @@ If either is missing, initialization will fail and API calls will not succeed.
 
 ## Environment Configuration (Test vs Production)
 
-You can switch between Test and Production keys based on your build type:
+Pick the key by build type, and pass it to `.apiKey(apiKey)` in the configuration above:
 
 ```kotlin
-class MyApplication : Application() {
-    override fun onCreate() {
-        super.onCreate()
-
-        val apiKey = if (BuildConfig.DEBUG) {
-            "gb_test_your-key"      // Test key
-        } else {
-            "gb_live_your-key"      // Production key
-        }
-
-        val config = GameballConfig.builder()
-            .apiKey(apiKey)
-            .lang("en")
-            .build()
-
-        GameballApp.getInstance(this).init(config)
-    }
+val apiKey = if (BuildConfig.DEBUG) {
+    "gb_test_your-key"      // Test key
+} else {
+    "gb_live_your-key"      // Production key
 }
 ```
 

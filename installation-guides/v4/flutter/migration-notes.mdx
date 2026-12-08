@@ -1,12 +1,42 @@
 ---
 title: "How Do I Migrate to the Flutter SDK v4?"
 sidebarTitle: "Migration Notes"
-description: "Upgrade from v3 to v4.0.0, or migrate from v2 to v4.0.0"
+description: "Upgrade from v4.0.x or v3 to v4.1.0, or migrate from v2 to v4.1.0"
 ---
 
 # Migration Notes & Changelog
 
-This guide helps you upgrade from Gameball Flutter SDK v3 to v4.0.0, and migrate from v2 to v4.0.0.
+This guide helps you upgrade to Gameball Flutter SDK v4.1.0 from v4.0.x or v3, and migrate from v2 to v4.1.0.
+
+## What's New in v4.1.0
+
+<Info>
+  v4.1.0 has no breaking changes. Every v4.0.x call keeps its signature, so updating the dependency is the only required step.
+</Info>
+
+### New Features in v4.1.0
+
+- **Game Campaigns**: game campaigns launched as App Popups open over your app through in-app messaging. If you already call `startInAppMessaging`, there is nothing extra to integrate. `onGameEvent` on `startInAppMessaging` reports what a game posts, such as a finished play. See [Game Campaigns](/installation-guides/v4/flutter/in-app-messaging#game-campaigns)
+- **Any Conditions**: a campaign set to match any of its event conditions shows when one of them matches. Such campaigns used to be skipped
+- **Influenced Opens**: `handlePushReceived(payload, {sentTime})` lets the SDK report the app opens a Gameball push led to without a tap, on Android. See [Report Influenced Opens](/installation-guides/v4/flutter/push-notifications#report-influenced-opens)
+- **Push Taps Counted Once**: `handlePushClick` counts each tap once, so calling it from both `getInitialMessage` and `onMessageOpenedApp` is safe
+
+### Fixes in v4.1.0
+
+- A message waiting for its turn is dropped if it has expired or the latest sync no longer includes it
+- Game end dates sent without a time zone are read as UTC, so games no longer end early or late by the device's UTC offset
+
+<Note>
+  **Not yet supported:** screen triggers don't fire in mobile apps (use a session-start or custom-event trigger), and swipe-aways aren't reported. iOS doesn't run Dart for notifications that arrive in the background, so most influenced opens on iOS aren't reported.
+</Note>
+
+### Migrate v4.0.x → v4.1.0 (Non-Breaking)
+
+- Update `pubspec.yaml` to `gameball_sdk: ^4.1.0`, then run `flutter pub get`.
+- (Optional) Report influenced opens: call `handlePushReceived` from your background message handler and `FirebaseMessaging.onMessage`. See [Report Influenced Opens](/installation-guides/v4/flutter/push-notifications#report-influenced-opens).
+- Tap a Gameball push and check that the log shows `GameballApp engagement push_click` once.
+
+---
 
 ## What's New in v4.0.0
 
@@ -26,7 +56,7 @@ This guide helps you upgrade from Gameball Flutter SDK v3 to v4.0.0, and migrate
 
 - Set `minSdk` to 24 in `android/app/build.gradle`.
 - Set the iOS deployment target to 15.0 in `ios/Podfile` (`platform :ios, '15.0'`) and for the Runner target in Xcode, then run `pod install`.
-- Update `pubspec.yaml` to `gameball_sdk: ^4.0.0`, then run `flutter pub get`.
+- Update `pubspec.yaml` to `gameball_sdk: ^4.1.0`, then run `flutter pub get`.
 - (Optional) Adopt in-app messaging. See [In-App Messaging](/installation-guides/v4/flutter/in-app-messaging).
 - (Optional) If you build `purchase` events yourself, replace them with `logPurchase` rather than sending both.
 
@@ -82,24 +112,6 @@ This guide helps you upgrade from Gameball Flutter SDK v3 to v4.0.0, and migrate
 - **Global Token Management**: Token updates globally when passed to any method
 - **Backward Compatible**: All v3.0.0 code works unchanged
 
-<CardGroup cols={2}>
-<Card title="Improved API" icon="code">
-Cleaner API design with better error handling and null safety
-</Card>
-
-<Card title="Better Performance" icon="gauge-high">
-Optimized SDK initialization and reduced package size
-</Card>
-
-<Card title="Flutter 3.x Support" icon="flutter">
-Full compatibility with Flutter 3.x and latest Firebase plugins
-</Card>
-
-<Card title="Enhanced Type Safety" icon="shield">
-Better Dart null safety support and compile-time checks
-</Card>
-</CardGroup>
-
 ## Breaking Changes
 
 ### 1. SDK Initialization
@@ -109,7 +121,7 @@ Better Dart null safety support and compile-time checks
 gameballApp.init("api-key", "en", "flutter", "shop-id");
 ```
 
-**v3.2.0:**
+**v3 and later:**
 ```dart
 final config = GameballConfigBuilder()
     .apiKey("api-key")
@@ -145,7 +157,7 @@ gameballApp.registerCustomer(
 );
 ```
 
-**v3.2.0:**
+**v3 and later:**
 ```dart
 final attributes = CustomerAttributesBuilder()
     .displayName("John Doe")
@@ -188,7 +200,7 @@ gameballApp.sendEvent(eventBody, (success, error) {
 });
 ```
 
-**v3.2.0:**
+**v3 and later:**
 ```dart
 final event = EventBuilder()
     .customerId("customer-123")
@@ -215,7 +227,7 @@ gameballApp.showProfile(
 );
 ```
 
-**v3.2.0:**
+**v3 and later:**
 ```dart
 final profileRequest = ShowProfileRequestBuilder()
     .customerId("customer-123")
@@ -227,7 +239,30 @@ GameballApp.getInstance().showProfile(context, profileRequest);
 
 ## Migration Steps
 
-### From v3.x to v4.0.0
+### From v4.0.x to v4.1.0
+
+<Steps>
+<Step title="Update Dependency">
+Update your `pubspec.yaml` to use SDK v4.1.0:
+
+```yaml
+dependencies:
+  gameball_sdk: ^4.1.0
+```
+
+Run `flutter pub get`.
+</Step>
+
+<Step title="(Optional) Report Influenced Opens">
+Call `handlePushReceived` from your background message handler and `FirebaseMessaging.onMessage`. See [Report Influenced Opens](/installation-guides/v4/flutter/push-notifications#report-influenced-opens).
+</Step>
+
+<Step title="Test">
+Tap a Gameball push and check that the log shows `GameballApp engagement push_click` once. If you use in-app messaging, check that your `beforeDisplay` and `onInAppMessage` code handles game campaigns, where `isWidget` is `true`.
+</Step>
+</Steps>
+
+### From v3.x to v4.1.0
 
 <Steps>
 <Step title="Raise Platform Minimums">
@@ -242,11 +277,11 @@ Also set `IPHONEOS_DEPLOYMENT_TARGET` to 15.0 for the Runner target in Xcode.
 </Step>
 
 <Step title="Update Dependency">
-Update your `pubspec.yaml` to use SDK v4.0.0:
+Update your `pubspec.yaml` to use SDK v4.1.0:
 
 ```yaml
 dependencies:
-  gameball_sdk: ^4.0.0
+  gameball_sdk: ^4.1.0
 ```
 
 Run `flutter pub get` and `cd ios && pod install`.
@@ -261,7 +296,7 @@ Verify that `initializeCustomer`, `sendEvent`, and `showProfile` behave as befor
 </Step>
 </Steps>
 
-### From v2.x to v4.0.0
+### From v2.x to v4.1.0
 
 <Steps>
 <Step title="Raise Platform Minimums">
@@ -276,11 +311,11 @@ Also set `IPHONEOS_DEPLOYMENT_TARGET` to 15.0 for the Runner target in Xcode.
 </Step>
 
 <Step title="Update Dependency">
-Update your `pubspec.yaml` to use SDK v4.0.0:
+Update your `pubspec.yaml` to use SDK v4.1.0:
 
 ```yaml
 dependencies:
-  gameball_sdk: ^4.0.0
+  gameball_sdk: ^4.1.0
 ```
 
 Run `flutter pub get` and `cd ios && pod install`.
@@ -340,7 +375,7 @@ Test all Gameball functionality on both iOS and Android to ensure the migration 
 
 - **Minimum Flutter Version**: 1.17.0 (3.0+ recommended)
 - **Dart**: 3.4.4+
-- **Android**: API level 24+ (Android 7.0) as of v4.0.0, targetSdkVersion 34
+- **Android**: API level 24+ (Android 7.0) as of v4.0.0
 - **iOS**: iOS 15.0+ as of v4.0.0
 
 ## Additional Resources

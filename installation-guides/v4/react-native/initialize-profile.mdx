@@ -9,9 +9,8 @@ description: "Register customers and show the Gameball profile widget"
 Register or update a customer whenever they log in or register in your app.
 
 <div className="security-banner">
-  <div className="security-banner-icon">🔒</div>
   <div className="security-banner-content">
-    <strong>Secure API Access:</strong> To benefit from v4.1 secure API endpoints, pass the <code>sessionToken</code> parameter when calling methods (required in upcoming SDK v4). This enables automatic routing to v4.1 secure endpoints. <a href="/api-reference/introduction-v4.1">Learn more about v4.1 →</a>
+    <strong>Secure API Access:</strong> To benefit from v4.1 secure API endpoints, pass the <code>sessionToken</code> parameter when calling methods. This enables automatic routing to v4.1 secure endpoints. <a href="/api-reference/introduction-v4.1">Learn more about v4.1 →</a>
   </div>
 </div>
 
@@ -44,7 +43,6 @@ const request: InitializeCustomerRequest = {
   mobile: '+1234567890',
   customerAttributes: attributes,
   referralCode: 'REF123',  // Optional
-  isGuest: false,          // Optional (omit for guest mode)
 };
 
 // Using async/await
@@ -55,23 +53,17 @@ try {
   console.error('Error:', error.message);
 }
 
-// With session token override
-try {
-  const response = await GameballApp.getInstance().initializeCustomer(request, undefined, 'customer-token');
-  console.log('Customer initialized with custom token');
-} catch (error) {
-  console.error('Error:', error.message);
-}
-
 // Using callbacks (backward compatibility)
-GameballApp.getInstance().initializeCustomer(request, {
-  onSuccess: (response) => {
-    console.log('Success:', response.gameballId);
-  },
-  onError: (error) => {
-    console.error('Error:', error.message);
-  }
-});
+GameballApp.getInstance()
+  .initializeCustomer(request, {
+    onSuccess: (response) => {
+      console.log('Success:', response.gameballId);
+    },
+    onError: (error) => {
+      console.error('Error:', error.message);
+    },
+  })
+  .catch(() => {}); // The promise also rejects on failure; onError already handled it
 ```
 
 ## Request Parameters
@@ -105,15 +97,15 @@ Referral code if customer was referred by another customer.
 </ParamField>
 
 <ParamField body="isGuest" type="boolean">
-Guest user flag (defaults to false).
+Deprecated and ignored since v3.3.1. Customers are always registered, so leave it out.
 </ParamField>
 
 <ParamField body="sessionToken" type="string">
-Optional session token to override the global token for this specific request. Required in upcoming SDK v4.
+Optional session token for this request, passed as the third argument of `initializeCustomer`.
 </ParamField>
 
 <Info>
-In React Native SDK, passing a sessionToken parameter updates the global session token. Pass `undefined` to clear the global token, or omit it to use the current global token.
+The token you pass replaces the stored session token, and a call without one clears it. If you use session tokens, pass the token on every call.
 </Info>
 
 ### Validation Rules

@@ -129,38 +129,10 @@ GameballApp.getInstance(context).initializeCustomer(
 )
 ```
 ---
-## Fetching the Customer’s Referral Link
+## Displaying the Customer’s Referral Link
 
-Use this to retrieve and display the referral link the customer can share:
-```kotlin
-GameballApp.getInstance(context).getCustomerReferralInfo(
-    "customer-123",
-    object : Callback<ReferralInfo> {
-        override fun onSuccess(referralInfo: ReferralInfo) {
-            val referralLink = referralInfo.referralLink
-            showShareDialog(referralLink)
-        }
+Customers can view and share their referral link in the Gameball [profile widget](/installation-guides/v4/android/show-profile). The SDK has no method that returns the link, so if you build your own referral UI instead of using the widget, contact Gameball support for referral link retrieval options.
 
-        override fun onError(error: Throwable) {
-            // Handle error
-        }
-    }
-)
-```
----
-## Sharing the Referral Link
-
-Trigger Android’s native share dialog:
-```kotlin
-fun shareReferralLink(referralLink: String) {
-    val shareIntent = Intent(Intent.ACTION_SEND).apply {
-        putExtra(Intent.EXTRA_TEXT, "Join me on our app! Use my referral link: $referralLink")
-        type = "text/plain"
-    }
-
-    startActivity(Intent.createChooser(shareIntent, "Share referral link"))
-}
-```
 ---
 ## Full Referral Flow
 <Steps>

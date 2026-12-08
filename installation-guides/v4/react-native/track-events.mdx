@@ -9,9 +9,8 @@ description: "Send events to power actions, campaigns and rewards"
 Send events to Gameball when users perform important actions within your app.
 
 <div className="security-banner">
-  <div className="security-banner-icon">🔒</div>
   <div className="security-banner-content">
-    <strong>Secure API Access:</strong> To benefit from v4.1 secure API endpoints, pass the <code>sessionToken</code> parameter when sending events (required in upcoming SDK v4). This enables automatic routing to v4.1 secure endpoints. <a href="/api-reference/introduction-v4.1">Learn more about v4.1 →</a>
+    <strong>Secure API Access:</strong> To benefit from v4.1 secure API endpoints, pass the <code>sessionToken</code> parameter when sending events. This enables automatic routing to v4.1 secure endpoints. <a href="/api-reference/introduction-v4.1">Learn more about v4.1 →</a>
   </div>
 </div>
 
@@ -41,19 +40,13 @@ try {
   console.error('Error sending event:', error);
 }
 
-// With session token override
-try {
-  const success = await GameballApp.getInstance().sendEvent(event, undefined, 'customer-token');
-  console.log('Event sent with custom token');
-} catch (error) {
-  console.error('Error:', error);
-}
-
 // Using callbacks
-GameballApp.getInstance().sendEvent(event, {
-  onSuccess: (success) => console.log('Event sent:', success),
-  onError: (error) => console.error('Error:', error.message)
-});
+GameballApp.getInstance()
+  .sendEvent(event, {
+    onSuccess: (success) => console.log('Event sent:', success),
+    onError: (error) => console.error('Error:', error.message),
+  })
+  .catch(() => {}); // The promise also rejects on failure; onError already handled it
 ```
 
 ## Event Structure
@@ -75,20 +68,16 @@ Customer's mobile number.
 </ParamField>
 
 <ParamField body="sessionToken" type="string">
-Optional session token to override the global token for this specific request. Required in upcoming SDK v4.
+Optional session token for this request, passed as the third argument of `sendEvent`.
 </ParamField>
 
 <Info>
-In React Native SDK, passing a sessionToken parameter updates the global session token. Pass `undefined` to clear the global token, or omit it to use the current global token.
+The token you pass replaces the stored session token, and a call without one clears it. If you use session tokens, pass the token on every call.
 </Info>
 
 ### Validation Rules
 
-**Event requires:**
-- `customerId` cannot be empty or whitespace
-- `events` object must contain at least one event
-- Event names should be meaningful and descriptive
-- Event metadata values can be string, number, boolean, or nested objects
+`customerId` and `events` are required by the `Event` type. `sendEvent` sends the event as you pass it without checking it, so make sure `customerId` isn't empty and `events` holds at least one event.
 
 ## Best Practices
 
@@ -145,7 +134,7 @@ const reviewEvent: Event = {
 ```
 
 <Info>
-Events are the foundation of Gameball's reward and engagement system. Configure how events trigger rewards and actions in your Gameball dashboard.
+Events are the foundation of Gameball's reward and engagement system. Configure how events trigger rewards and actions in your Gameball dashboard. The same events can also trigger [in-app messages](/installation-guides/v4/react-native/in-app-messaging#events-and-purchases).
 </Info>
 
 ## Error Handling

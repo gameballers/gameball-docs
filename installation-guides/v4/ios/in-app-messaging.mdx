@@ -1,7 +1,7 @@
 ---
 title: "How Do I Set Up In-App Messaging in the iOS SDK (v4)?"
 sidebarTitle: "In-App Messaging"
-description: "Display Gameball in-app campaigns in your iOS app and control when and how they appear"
+description: "Display Gameball in-app messages and game campaigns in your iOS app and control when and how they appear"
 ---
 
 import InAppMessagingBeta from '/snippets/in-app-messaging-beta.mdx';
@@ -10,7 +10,7 @@ import InAppMessagingBeta from '/snippets/in-app-messaging-beta.mdx';
 
 # Display In-App Messages
 
-One call after you identify the customer, and the Gameball SDK draws your dashboard campaigns above your app in its own window: slide-ups, modals, and full screens, triggered by session start or by the events you already send. In-app messaging needs **Gameball iOS SDK 4.0.0** or later. The module is dormant until you start it: it makes no requests, schedules no timers, stores nothing, and draws nothing.
+One call after you identify the customer, and the Gameball SDK draws your dashboard campaigns above your app in its own window: slide-ups, modals, and full screens, and from SDK 4.1.0, game campaigns. Campaigns are triggered by session start or by the events you already send. Nothing runs until you start the module.
 
 For campaign options, triggers, filters, priority, cooldown, quiet hours, and how the analytics are defined, see [In-App Messaging Campaigns](/product-documentation/communication-campaigns/create-and-configure-in-app-messaging-campaigns).
 
@@ -20,11 +20,9 @@ For campaign options, triggers, filters, priority, cooldown, quiet hours, and ho
 
 | **Item** | Requirement |
 |---|---|
-| SDK | Gameball iOS SDK 4.0.0 or later, installed with Swift Package Manager |
+| SDK | Gameball iOS SDK 4.0.0 or later, installed with Swift Package Manager. Game campaigns and campaigns that match any of their conditions need 4.1.0 |
 | iOS | Deployment target iOS 15.0 or later, built with Xcode 14 or later (Swift 5.7) |
-| Window | Messages are drawn in their own `UIWindow` at `.normal` level, attached to your active scene. The SDK finds the foreground scene itself and never takes key-window status, so your keyboard and first responder are untouched |
 | Navigation | Implement `gameballShouldNavigate` on the delegate if your campaigns use `navigate` actions |
-| Push permission | No capability is required to ask. Delivering pushes afterward is your app's existing setup |
 
 ---
 
@@ -32,27 +30,11 @@ For campaign options, triggers, filters, priority, cooldown, quiet hours, and ho
 
 ```swift Package.swift
 dependencies: [
-    .package(url: "https://github.com/gameballers/gameball-ios.git", from: "4.0.0")
+    .package(url: "https://github.com/gameballers/gameball-ios.git", from: "4.1.0")
 ]
 ```
 
-In Xcode, choose **File > Add Packages**, enter `https://github.com/gameballers/gameball-ios.git`, and select version 4.0.0 or later.
-
-<Warning>
-**Upgrading from 3.x?** SDK 4.0.0 raises the minimum deployment target to iOS 15.0. Set your app target's **Minimum Deployments** to 15.0, and `platform :ios, '15.0'` in your Podfile if you use CocoaPods for other dependencies. Every 3.x call keeps its signature and behavior. See [Migration Notes](/installation-guides/v4/ios/migration-notes).
-</Warning>
-
-Initialize the SDK and identify the customer as you do today:
-
-```swift
-let gameball = GameballApp.getInstance()
-gameball.`init`(config: GameballConfig(apiKey: "YOUR_API_KEY", lang: "en")) { _ in }
-
-let attributes = CustomerAttributes(preferredLanguage: "en")
-let request = try InitializeCustomerRequest(customerId: "customer_123",
-                                            customerAttributes: attributes)
-gameball.initializeCustomer(request) { response, error in }
-```
+Upgrading from 3.x? See [Migration Notes](/installation-guides/v4/ios/migration-notes). Initialize the SDK and identify the customer as described in [Initialize SDK](/installation-guides/v4/ios/initialize-sdk) and [Initialize Customer Profile](/installation-guides/v4/ios/initialize-profile).
 
 ---
 
@@ -70,11 +52,29 @@ gameball.isInAppMessagingStarted   // Bool
 gameball.stopInAppMessaging()      // Dismiss, send pending analytics, end messaging for this customer
 ```
 
-Starting is idempotent for the same customer. Starting for a different customer refetches campaigns and resets frequency history, so you never need to stop first. While messaging runs, identifying a different customer with `initializeCustomer` switches messaging to that customer. App lifecycle is observed automatically.
+Starting is idempotent for the same customer. Starting for a different customer, or identifying a different customer with `initializeCustomer` while messaging runs, switches messaging to that customer and resets frequency history, so you never need to stop first.
 
-`startInAppMessaging()` without an ID uses the customer identified in the current app session, which the SDK keeps in memory only, so call `initializeCustomer` on every launch or pass the ID. `isInAppMessagingStarted` stays `false` until a customer is identified.
+`startInAppMessaging()` without an ID uses the customer identified in the current app session, so call `initializeCustomer` on every launch or pass the ID. `isInAppMessagingStarted` stays `false` until a customer is identified.
 
-Call `stopInAppMessaging()` on logout; it is safe when messaging was never started. Messaging stays off until you call `startInAppMessaging()` again, so call it at the next login. The customer's display history stays on the device until a different customer starts, so a campaign already shown to this customer does not return when they log back in.
+Call `stopInAppMessaging()` on logout; it closes any message on screen and is safe when messaging was never started. Call `startInAppMessaging()` again at the next login. Display history stays on the device until a different customer starts, so a campaign already shown to this customer does not return when they log back in.
+
+---
+
+## Game Campaigns
+
+From SDK 4.1.0, a game campaign launched as an App Popup (Spin the Wheel, Quiz, Scratch & Win and the other Gameball games) arrives with your in-app messages and opens on its own trigger. There is nothing extra to integrate. See [Launch a Game as an App Popup](/product-documentation/rewards-campaigns/launch-game-campaign-app-popup).
+
+- A game opens as a modal card or a full screen, and only once it has loaded. A full-screen game keeps its controls inside the safe area.
+- The SDK adds a close button to every game. A modal game also closes on a tap outside it, unless the campaign turns that off.
+- Links inside a game open in the device browser, and the game stays open.
+- Games follow the same frequency rules as messages. After the customer plays, the game isn't offered again until the next successful sync.
+- A game opens only from a fresh sync, never from cached campaigns. A game that can't load, for example offline, closes without counting as shown.
+- Games report no in-app message analytics. Gameball records the play itself.
+- A game reaches `gameballShouldDisplay` and `gameballDidSelectMessage` like a message, with `message.isWidget` set to `true`. Identify it by `message.widget?.gameCampaignId`, because `message.id` doesn't identify a game.
+
+<Warning>
+Screen triggers don't fire in mobile apps. Use **When the app opens** or **When a custom event happens**.
+</Warning>
 
 ---
 
@@ -132,7 +132,7 @@ Each hook is called on the main thread. When no delegate is set, or it has been 
 
 ## Actions
 
-`GameballClickAction` is an enum, so an exhaustive `switch` is safe. The SDK closes the message for `dismiss` and `requestPushPermission`. After `openURL` and `navigate`, the message stays on screen until the customer closes it, and there is no API to close it from your code.
+`GameballClickAction` is an enum, so an exhaustive `switch` is safe. The SDK closes the message for `dismiss` and `requestPushPermission`. After `openURL` and `navigate`, the message stays on screen until the customer closes it or you call `stopInAppMessaging()`.
 
 | **Case** | Associated values | Built-in behavior |
 |---|---|---|
@@ -148,7 +148,7 @@ A button whose action is missing or unusable, such as `openURL` without a URL, f
 
 ## Events and Purchases
 
-Events you already send drive the triggers, and there is nothing extra to call. Triggers are evaluated on the device as soon as you call `sendEvent`, without waiting for the network. Event names match triggers case-insensitively. Every filter on a campaign must pass, and a filter on a property your event does not carry fails, so send numbers as numbers where a filter compares them.
+Events you already send drive the triggers, and there is nothing extra to call. Triggers are evaluated on the device as soon as you call `sendEvent`, without waiting for the network. Event names match triggers case-insensitively. When a campaign has several conditions, the dashboard sets whether all of them must match or any one is enough; campaigns set to match any need SDK 4.1.0. A condition on a property your event does not carry does not match, so send numbers as numbers where a condition compares them.
 
 ```swift
 let event = try Event(events: ["place_order": ["price": 150, "currency": "USD"]],
@@ -173,27 +173,19 @@ try gameball.logPurchase(customerId: "customer_123",
 
 ## Language
 
-There is no separate language setting for messages. Each sync asks for campaigns in the customer's preferred language, set through `initializeCustomer` or `setLanguage(_:)`, and otherwise the `lang` given at `init`. A code outside the SDK's supported languages resolves to `en`. The language is resolved at every sync, so a change applies from the next session.
-
-Messages mirror for right-to-left languages through directional constraints, following your app's layout direction. The SDK never touches `UIView.appearance()`.
+Campaigns arrive in the customer's preferred language, set through `initializeCustomer` or `setLanguage(_:)`, and otherwise in the `lang` given at `init`. A code outside the SDK's supported languages resolves to `en`, and a change applies from the next session. Messages mirror for right-to-left languages, following your app's layout direction.
 
 ---
 
 ## Personalization
 
-Campaign text can contain placeholders such as `{player_name}` in the header, body, and button labels. See [In-App Messaging Campaigns](/product-documentation/communication-campaigns/create-and-configure-in-app-messaging-campaigns) for the list. Right before a message displays, the SDK fetches the customer's current values, waiting at most 2 seconds. If the request fails or times out, it uses the last values it holds for the customer, then removes any placeholder still without a value, so the customer never sees raw braces. The message still shows.
-
-The message passed to `gameballDidSelectMessage` and `gameballShouldDisplay` still contains the raw placeholders. `gameballDidHandleAction` receives the personalized text.
+Campaign text can contain placeholders such as `{player_name}`; see [In-App Messaging Campaigns](/product-documentation/communication-campaigns/create-and-configure-in-app-messaging-campaigns) for the list. The SDK fills them with the customer's current values right before display and removes any placeholder it has no value for, so the customer never sees raw braces. `gameballDidSelectMessage` and `gameballShouldDisplay` receive the raw text, and `gameballDidHandleAction` receives the personalized text.
 
 ---
 
 ## Push Permission
 
-The **request push permission** button action calls `UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound])`, logs the outcome, and closes the message. The click is reported the same way whether the customer allows or declines.
-
-<Tip>
-To run your own pre-prompt or permission flow, handle `.requestPushPermission` in `gameballDidHandleAction` and return `true`. The SDK then neither asks for permission nor closes the message, so it stays on screen until the customer closes it.
-</Tip>
+The **request push permission** button action asks for alert, badge, and sound authorization, then closes the message. The click is reported whether the customer allows or declines. To run your own permission flow, handle `.requestPushPermission` in `gameballDidHandleAction` and return `true`; the SDK then neither asks nor closes the message.
 
 ---
 
@@ -209,18 +201,16 @@ The campaign rules themselves are described in [In-App Messaging Campaigns](/pro
 
 | **Topic** | In this SDK |
 |---|---|
-| Sessions | A session starts on `startInAppMessaging` and on becoming active after more than 30 seconds in the background. Each session re-syncs and evaluates session-start campaigns. Backgrounding sends pending analytics. |
-| Sync and cache | Campaigns and account settings are fetched at session start and cached in the SDK's own `UserDefaults` suite, `co.gameball.inappmessaging`, not your app's preferences. The cache is read only when the sync fails. When a sync fails and nothing is cached, the SDK retries after 1 and then 3 seconds. |
-| Where it draws | Its own `UIWindow` at `.normal` level, never key. Touches outside a slide-up pass through to your app. A modal's overlay and a full screen cover the app. |
-| One at a time | A message that cannot show now waits in a deferred stack, newest on top. The SDK retries it when a message is dismissed, when the device rotates, when the app returns to the foreground within 30 seconds, and when the cooldown lapses. On retry it is dropped if its repeat rule no longer allows it or quiet hours have started. |
-| Runner-up | The second-best campaign for the same trigger is kept behind the winner and shows after dismissal once the cooldown lapses. |
-| Cooldown and quiet hours | Both come from the account settings; the cooldown defaults to 30 seconds. Quiet hours are judged on the device's local clock. A message triggered inside quiet hours is dropped, not delayed, and so is a deferred message whose turn comes inside them. |
-| Orientation | A message authored for portrait or landscape waits for a matching interface orientation and displays on rotation. It is never forced, so if your app does not support that orientation, the message does not display. |
-| Artwork | Prefetched at every sync, with a 5-second timeout per image, before session-start campaigns are evaluated. A campaign whose artwork has not loaded is skipped, and its artwork is fetched again at the next sync. `http://` URLs are refused before any request, independent of your ATS settings. |
-| Auto-dismiss | A slide-up closes itself after 8 seconds unless the campaign sets another duration or turns the timer off. A modal or full screen stays until the customer closes it, unless the campaign sets a duration. The timer counts visible time only. |
-| Impressions | Recorded once the message has finished appearing on screen, which is also when auto-dismiss starts. |
-| Analytics | Impression, click (with the button ID, and the URL for `openURL`), and dismissal. A dismissal is reported only when the message closes without a tap. Events are batched and stored on the device until sent: every 30 seconds, once 10 are waiting, when the app goes to the background, and on `stopInAppMessaging()`. Failed sends are retried. Test sends display and report nothing, but still count toward the cooldown and repeat rules on that device. |
-| Accessibility | Dynamic Type throughout, a 48pt close target, campaign buttons at least 44pt tall, and entrance animations skipped under Reduce Motion. VoiceOver focus moves to every message when it appears. Modals and full screens are marked modal for VoiceOver; slide-ups are not, so the app behind them stays reachable. |
+| Sessions | A session starts on `startInAppMessaging` and when the app returns to the foreground after more than 30 seconds in the background. Each session syncs campaigns and evaluates session-start campaigns. |
+| Sync and cache | Campaigns and account settings are cached in the SDK's own `UserDefaults` suite, `co.gameball.inappmessaging`, not your app's preferences. The cache is used only when a sync fails, and never to open a game campaign. |
+| Where it draws | Its own `UIWindow` at `.normal` level, never key, so your keyboard and first responder are untouched. Touches outside a slide-up pass through to your app. A modal's overlay and a full screen cover the app. |
+| One at a time | A message that cannot show yet waits: another message is on screen, your delegate returned `.later`, or the device is in the wrong orientation. The runner-up for the same trigger waits behind the winner. |
+| Cooldown and quiet hours | Both come from your account settings, and quiet hours use the device's local clock. A message triggered during the cooldown or quiet hours is dropped, not delayed. A waiting message is held until the cooldown ends, and dropped if quiet hours start. |
+| Orientation | A message authored for portrait or landscape waits for a matching orientation. It is never forced, so if your app does not support that orientation, the message does not display. |
+| Artwork | Loaded at every sync. A campaign whose artwork has not loaded is skipped, and `http://` artwork is always refused. |
+| Auto-dismiss | A slide-up closes itself after 8 seconds unless the campaign sets another duration or turns the timer off. A modal or full screen stays until the customer closes it, unless the campaign sets a duration. |
+| Analytics | Impressions, clicks (with the button ID, and the URL for `openURL`), and dismissals are reported automatically. A dismissal is reported only when the message closes without a tap. Test sends display and report nothing, but still count toward the cooldown and repeat rules on that device. Game campaigns report nothing. |
+| Accessibility | Dynamic Type throughout, VoiceOver focus on every message when it appears, and no entrance animation under Reduce Motion. Modals and full screens are marked modal for VoiceOver; slide-ups are not, so the app behind them stays reachable. |
 | Dismissal | A slide-up closes when swiped toward its edge or when its timer runs out. A modal or full screen closes with its close glyph when the campaign shows one, and a modal also closes on a tap outside the card when the campaign allows it. A button closes the message only when its action is `dismiss` or `requestPushPermission`. Dismissing never pops your navigation stack. |
 
 ---
@@ -233,21 +223,20 @@ The module explains its decisions in the console with a `[GameballIAM]` prefix a
 GameballInAppMessagingLogging = true
 ```
 
-Filter Xcode's console on the prefix.
+Filter Xcode's console on the prefix. These lines name a campaign as `message N` or `game N`.
 
 | **Log line** | Meaning |
 |---|---|
 | `sync failed (…); falling back to the cache` | The session sync failed. The last successful sync for this customer is used, if one is stored. |
-| `sync failed and nothing is cached; retrying in 1.0s (attempt 2)` | Nothing is cached, so the SDK retries after 1 and then 3 seconds. |
-| `campaign N skipped: artwork not ready` | The image has not loaded, or is `http://`. The next eligible campaign takes the slot. |
-| `cannot present: campaign wants portrait and the device is landscape; waiting for a rotation` | The message is waiting for a matching orientation. |
-| `deferring campaign B: campaign A took this trigger first` | Runner-up kept for after A is dismissed. |
-| `holding deferred campaign N: inside the display floor` | The cooldown is being honored, and a retry is booked. |
+| `message N skipped: artwork not ready` | The image has not loaded, or is `http://`. The next eligible campaign takes the slot. |
+| `game N skipped: the campaign set came from the cache, …` | A game opens only from a fresh sync. |
+| `suppressed: inside the …s display floor` | The message was triggered during the cooldown and is dropped. |
 | `suppressed: inside quiet hours …` | The account's quiet hours cover the device's local time. The message is dropped, not delayed. |
-| `cannot present: the host has no window to attach to yet` | No window scene is connected yet. The message is deferred and retried. |
+| `campaign N uses a screen trigger (screen '…'), which this SDK version does not support; dropping` | Screen triggers don't fire in mobile apps. |
+| `cannot present: campaign wants portrait and the device is landscape; waiting for a rotation` | The message is waiting for a matching orientation. |
 
 <Note>
-**Nothing shows at all?** Check in order: `init` ran with the API key and a customer is identified, `startInAppMessaging` was called, the campaign is live and targets iOS and the customer is in its audience, no `skipped` or `suppressed` line names it, and the campaign has not already been shown to this customer. Once per customer is the default. A fresh customer ID resets frequency history while testing. In a Release build, set `GameballInAppMessagingLogging = true` first.
+**Nothing shows at all?** Check in order: `init` ran with the API key and a customer is identified, `startInAppMessaging` was called, the campaign is live and targets iOS, the customer is in its audience, its trigger is not a screen trigger, no `skipped` or `suppressed` line names it, and the campaign has not already been shown to this customer. Once per customer is the default. A fresh customer ID resets frequency history while testing. In a Release build, set `GameballInAppMessagingLogging = true` first.
 </Note>
 
 ---
@@ -263,6 +252,8 @@ Messages carry stable accessibility identifiers, so your XCUITests do not depend
 | `GameballAccessibility.closeButton` | `gameball.message.close` |
 | `GameballAccessibility.button(_:)` | `gameball.message.button.<id>` for a campaign button ID |
 
+A game campaign carries only `GameballAccessibility.closeButton`.
+
 ---
 
 ## API Reference
@@ -275,7 +266,8 @@ Messages carry stable accessibility identifiers, so your XCUITests do not depend
 | Delegate | `weak var inAppMessagingDelegate: GameballInAppMessagingDelegate?` |
 | Decision | `enum GameballDisplayDecision { case show, later, discard }` |
 | Actions | `enum GameballClickAction`: `dismiss`, `openURL(url:external:)`, `navigate(route:arguments:)`, `requestPushPermission`, `unsupported(type:)` |
-| Message model | `GameballInAppMessage`: `id`, `type`, `header`, `body`, `imageURL`, `iconURL`, `clickAction`, `buttons`, `showCloseButton`, `dismissOnScrimTap`, `autoDismissAfter`, `layout`, `orientation`, `slidePosition`, `extras`, `style`. `id` is the campaign ID, or `campaignId/variationId` for an A/B variant, and stays stable for the life of the campaign |
+| Message model | `GameballInAppMessage`: `id`, `type`, `header`, `body`, `imageURL`, `iconURL`, `clickAction`, `buttons`, `showCloseButton`, `dismissOnScrimTap`, `autoDismissAfter`, `layout`, `orientation`, `slidePosition`, `extras`, `style`. `id` is the campaign ID, or `campaignId/variationId` for an A/B variant, and stays stable for the life of a message campaign |
+| Game campaign | `GameballInAppMessage.isWidget: Bool` and `widget: GameballWidgetContent?` (4.1.0). `GameballWidgetContent`: `gameCampaignId`, `gameCampaignType`, `openDetail` |
 | Button model | `GameballMessageButton`: `id`, `text`, `action`, `style` |
 | Styles | `GameballMessageStyle`: `backgroundColor`, `textColor`, `headerColor`, `closeButtonColor`, `borderColor`, `frameColor`, `headerAlignment`, `bodyAlignment`. `GameballButtonStyle`: `backgroundColor`, `textColor`, `borderColor` |
 | Enums | `GameballMessageType` (`slideup`, `modal`, `fullscreen`, `unsupported`), `GameballMessageLayout` (`textWithImage`, `imageOnly`), `GameballMessageOrientation` (`portrait`, `landscape`, `any`), `GameballSlidePosition` (`top`, `bottom`), `GameballTextAlignment` (`leading`, `center`, `trailing`) |
@@ -289,7 +281,7 @@ Messages carry stable accessibility identifiers, so your XCUITests do not depend
 
 <Steps>
   <Step title="Update the SDK and deployment target">
-    The `gameball-ios` package at 4.0.0 or later, and your app target's minimum deployment at iOS 15.0.
+    The `gameball-ios` package at 4.1.0 or later (4.0.0 for messages only), and your app target's minimum deployment at iOS 15.0.
   </Step>
   <Step title="Initialize and identify">
     `init` with the production API key, then `initializeCustomer` with a `preferredLanguage` on every launch.
@@ -303,6 +295,9 @@ Messages carry stable accessibility identifiers, so your XCUITests do not depend
   <Step title="Check events and purchases">
     Events carry numeric properties as numbers where campaigns filter on them, and purchases go through `logPurchase` instead of a hand-built event.
   </Step>
+  <Step title="Check game campaigns">
+    Games launched as App Popups use **When the app opens** or **When a custom event happens**, not a screen trigger.
+  </Step>
   <Step title="Test end to end">
     Run one campaign on a fresh customer ID in a Debug build, or with `GameballInAppMessagingLogging = true`, with the Xcode console filtered on `[GameballIAM]`.
   </Step>
@@ -315,6 +310,9 @@ Messages carry stable accessibility identifiers, so your XCUITests do not depend
 <CardGroup cols={2}>
   <Card title="In-App Messaging Campaigns" icon="comment-dots" href="/product-documentation/communication-campaigns/create-and-configure-in-app-messaging-campaigns">
     Campaign options, triggers, delivery rules, and analytics definitions.
+  </Card>
+  <Card title="Launch a Game as an App Popup" icon="gamepad" href="/product-documentation/rewards-campaigns/launch-game-campaign-app-popup">
+    Open a game campaign inside your app on its own trigger.
   </Card>
   <Card title="Track Events" icon="chart-line" href="/installation-guides/v4/ios/track-events">
     Send the events your campaigns are triggered by.

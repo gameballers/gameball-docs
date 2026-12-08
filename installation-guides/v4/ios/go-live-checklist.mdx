@@ -4,7 +4,7 @@ sidebarTitle: "Go-Live Checklist"
 description: "Verify your Gameball iOS SDK integration before releasing to production"
 ---
 
-Use this checklist to ensure your **Gameball iOS SDK v4.0.0** integration is functionally correct, secure, and ready for production launch.
+Use this checklist to ensure your **Gameball iOS SDK v4.1.0** integration is functionally correct, secure, and ready for production launch.
 
 <Info>
   Use your **Test API Key** during development. Only switch to your **Live API Key** after completing all checklist items and validating the integration.
@@ -14,10 +14,10 @@ Use this checklist to ensure your **Gameball iOS SDK v4.0.0** integration is fun
 
 # 1. SDK Installation & Environment Setup
 
-- Gameball iOS SDK **v4.0.0** installed via Swift Package Manager
+- Gameball iOS SDK **v4.1.0** installed via Swift Package Manager
 - Project builds cleanly with **no warnings or dependency conflicts**
 - `import Gameball` works across the project
-- `GameballApp.getInstance().init(config:)` is called at startup (AppDelegate or App struct)
+- ``GameballApp.getInstance().`init`(config:)`` is called at startup (AppDelegate or App struct)
 - Minimum iOS version set to **15.0+**
 - Swift version is **5.7+**
 - Test and Production keys stored securely (not committed to VCS)
@@ -50,7 +50,6 @@ Use this checklist to ensure your **Gameball iOS SDK v4.0.0** integration is fun
 - Events successfully sent using `sendEvent`
 - Events appear in Gameball dashboard with correct metadata
 - Event-based rewards trigger successfully
-- Async/Await and callback variants tested
 - Metadata keys follow consistent naming conventions
 - Error handling implemented for timeouts, auth errors, and invalid payloads
 
@@ -83,6 +82,8 @@ Use this checklist to ensure your **Gameball iOS SDK v4.0.0** integration is fun
 - Firebase or Huawei push service configured in your project
 - Test notifications received on physical devices from Gameball
 - Foreground/background notification handling implemented
+- `handlePushClick` called from the notification tap handler; tapping a Gameball notification logs `GameballApp engagement push_click` once in the console
+- (Optional) Notification Service Extension with a shared App Group calls `handlePushReceived`; opening the app without tapping a received Gameball notification logs `GameballApp engagement influenced_open`
 - Deep link navigation implemented for Gameball notification actions
 - Device token refresh handled
 
@@ -92,7 +93,18 @@ Use this checklist to ensure your **Gameball iOS SDK v4.0.0** integration is fun
 
 ---
 
-# 6. Referrals (Branch or Adjust)
+# 6. In-App Messaging
+
+- `startInAppMessaging()` called once the customer is identified, and `stopInAppMessaging()` on logout (if you use in-app messaging)
+- Every item in the in-app messaging launch checklist verified, including game campaigns
+
+<Tip>
+  See: [**In-App Messaging Launch Checklist**](/installation-guides/v4/ios/in-app-messaging#launch-checklist)
+</Tip>
+
+---
+
+# 7. Referrals (Branch or Adjust)
 
 - Selected provider integrated (Branch or Adjust)
 - Universal Links configured and verified
@@ -109,17 +121,17 @@ Use this checklist to ensure your **Gameball iOS SDK v4.0.0** integration is fun
 
 ---
 
-# 7. Security, Authentication & Session Tokens
+# 8. Security, Authentication & Session Tokens
 
-- Session Token implemented if backend-auth is required
+- Session Token implemented if backend-auth is required, and passed on every SDK call that takes one
 - API version routing (v4.0 / v4.1) verified if using Session Token
 - Secret keys not included in client-side code
 - HTTPS enforced, no insecure communication
-- App logs do not expose sensitive data
+- Your app's own logging doesn't record API keys, session tokens, or customer details
 
 ---
 
-# 8. Multi-Environment & Build Verification
+# 9. Multi-Environment & Build Verification
 
 - Tested in Debug, Stage, and Production environments
 - Gameball Test → Production API key switch validated
@@ -128,7 +140,7 @@ Use this checklist to ensure your **Gameball iOS SDK v4.0.0** integration is fun
 
 ---
 
-# 9. Performance & Stability
+# 10. Performance & Stability
 
 - No memory leaks in widget or SDK APIs
 - No crashes in repeated widget open/close cycles
@@ -138,7 +150,7 @@ Use this checklist to ensure your **Gameball iOS SDK v4.0.0** integration is fun
 
 ---
 
-# 10. Dashboard & Backend Alignment
+# 11. Dashboard & Backend Alignment
 
 - All earning rules and rewards set up correctly
 - Redemption settings & limits configured
@@ -149,7 +161,7 @@ Use this checklist to ensure your **Gameball iOS SDK v4.0.0** integration is fun
 
 ---
 
-# 11. Pre-Launch QA & Monitoring Setup
+# 12. Pre-Launch QA & Monitoring Setup
 
 - Full customer lifecycle tested (signup → earn → redeem → notify → track)
 - Regression testing performed on all integration points

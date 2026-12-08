@@ -1,10 +1,33 @@
 ---
 title: "How Do I Migrate to the Android SDK v4?"
 sidebarTitle: "Migration Notes"
-description: "Upgrade from v3 to v4.0.0, or migrate from v2 to v4.0.0"
+description: "Upgrade to v4.1.0 from v4.0.x or v3, or migrate from v2 to v4.1.0"
 ---
 
-This guide helps you upgrade from Gameball Android SDK v3 to v4.0.0, and migrate from v2 to v4.0.0.
+This guide helps you upgrade Gameball Android SDK v4.0.x or v3 to v4.1.0, and migrate from v2 to v4.1.0.
+
+## What's New in v4.1.0
+
+<Info>
+  **No breaking changes.** Every v4.0.x call keeps working. Update the dependency; everything else is optional. `handlePushClick(payload, callback, sessionToken)` is deprecated, because taps are now detected automatically, but it still works.
+</Info>
+
+### New in v4.1.0
+
+- **Automatic Push Tap Tracking**: taps on Gameball pushes are reported with no code once `init` runs in `Application.onCreate`. `handlePushClick(intent)` covers an Activity that isn't a `ComponentActivity` and receives taps in `onNewIntent`. See [Track Push Clicks](/installation-guides/v4/android/push-notifications#track-push-clicks)
+- **Swipe-Aways and Influenced Opens**: `handlePushIntent(intent)`, called first in your `FirebaseMessagingService.handleIntent`, reports Gameball pushes the customer swipes away and app opens a push led to without a tap. See [Push Notifications](/installation-guides/v4/android/push-notifications)
+- **Game Campaigns**: game campaigns launched as an App Popup open through in-app messaging, with nothing extra to integrate. See [Game Campaigns](/installation-guides/v4/android/in-app-messaging#game-campaigns)
+- **Any Conditions**: campaigns set to match any one of their conditions now show, and **Greater than**, **Less than**, and **Between** conditions are applied
+- **In-App Messaging Fixes**: quiet hours use the device's local clock; a second campaign on the same trigger waits its turn instead of being lost; a message or game open during a rotation comes back on the new screen; app-open campaigns honor their repeat settings; the app no longer crashes after the first sync once a campaign is cached
+
+### Migrate v4.0.x → v4.1.0 (Non-Breaking)
+
+- Update the dependency to `com.github.gameballers:gb-mobile-android:4.1.0`.
+- Keep `init` in `Application.onCreate`, so the tap that cold-starts your app is detected.
+- (Optional) Remove calls to the deprecated `handlePushClick(payload, callback, sessionToken)`.
+- (Optional) Call `handlePushIntent(intent)` first in your `FirebaseMessagingService.handleIntent` to report swipe-aways and influenced opens.
+
+---
 
 ## What's New in v4.0.0
 
@@ -27,7 +50,7 @@ This guide helps you upgrade from Gameball Android SDK v3 to v4.0.0, and migrate
 - (Optional) If you build `purchase` events yourself, replace them with `logPurchase` rather than sending both.
 
 <Info>
-  **Coming from v3.2.x or earlier?** v4.0.0 also includes the v3.3.x releases: per-call and global widget language (`ShowProfileRequest` `lang` and `setLanguage(lang)`), push notification click tracking (`handlePushClick`), and `initializeCustomer` always registering customers, with `isGuest` ignored. See the [release history](https://github.com/gameballers/gb-mobile-android/releases).
+  **Coming from v3.2.x or earlier?** v4.0.0 also includes the v3.3.x releases: per-call and global widget language (`ShowProfileRequest` `lang` and `setLanguage(lang)`), push notification click tracking (`handlePushClick`), and `initializeCustomer` always registering customers, with `isGuest` ignored. From v4.1.0, push taps are detected automatically and `handlePushClick(payload, callback, sessionToken)` is deprecated. See the [release history](https://github.com/gameballers/gb-mobile-android/releases).
 </Info>
 
 ---
@@ -48,12 +71,12 @@ This guide helps you upgrade from Gameball Android SDK v3 to v4.0.0, and migrate
 - **Widget Event Channel**: `widgetEventCallback` on `ShowProfileRequest` receives events posted from the widget, such as `gameCompleted`
 - **Host-Initiated Dismiss**: `GameballApp.hideProfile()` dismisses the widget programmatically
 - **Web-Initiated Close**: the widget can dismiss itself via `window.GameballWidget.closeWidget()`
-- **External-Link Handling**: links tagged `gbExternalBrowser=true` open in the system browser, or in your own handler via `externalLinkCallback`
+- **External-Link Handling**: links tagged `gbExternalBrowser=true` open in the system browser, and `externalLinkCallback` receives other links to non-Gameball sites
 - **Channel Merging**: `ShowProfileRequest.builder()` accepts optional `mobile` and `email`
 - **Diagnostic Logging**: the SDK records internal diagnostic logs to aid troubleshooting. No integration changes required
 
 <Warning>
-  **Breaking change in v3.2.0:** `ShowProfileRequest.capturedLinkCallback` was renamed to `externalLinkCallback`, and it now fires only for links the widget tags with `gbExternalBrowser=true`. If you used `capturedLinkCallback`, rename it:
+  **Breaking change in v3.2.0:** `ShowProfileRequest.capturedLinkCallback` was renamed to `externalLinkCallback`. It receives links to non-Gameball sites, and links the widget tags with `gbExternalBrowser=true` always open in the system browser instead. If you used `capturedLinkCallback`, rename it:
 
   ```kotlin
   // Before (v3.1.x)
@@ -218,7 +241,44 @@ val customerRequest = InitializeCustomerRequest.builder()
 
 ## Migration Steps
 
-### From v3.x to v4.0.0
+### From v4.0.x to v4.1.0
+
+<Steps>
+<Step title="Update Dependency">
+Update your `build.gradle` to use SDK v4.1.0:
+
+```groovy
+dependencies {
+    implementation 'com.github.gameballers:gb-mobile-android:4.1.0'
+}
+```
+</Step>
+
+<Step title="Keep init in Application.onCreate">
+Push tap detection starts in `init`, so initialize the SDK in `Application.onCreate` to catch the tap that cold-starts your app. See [Initialize SDK](/installation-guides/v4/android/initialize-sdk).
+</Step>
+
+<Step title="(Optional) Remove Manual Tap Reporting">
+Remove calls to the deprecated `handlePushClick(payload, callback, sessionToken)`. Only an Activity that isn't a `ComponentActivity` and receives taps in `onNewIntent` passes them on:
+
+```kotlin
+override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    GameballApp.getInstance(this).handlePushClick(intent)
+}
+```
+</Step>
+
+<Step title="(Optional) Report Swipe-Aways and Influenced Opens">
+Call `handlePushIntent(intent)` first in your `FirebaseMessagingService.handleIntent`. See [Push Notifications](/installation-guides/v4/android/push-notifications).
+</Step>
+
+<Step title="Test">
+Tap a Gameball push with the app closed, and again with it in the background: `adb logcat -s GameballApp` shows `engagement push_click` once for each. If you adopted `handlePushIntent`, swipe a Gameball push away and look for `engagement push_dismiss`.
+</Step>
+</Steps>
+
+### From v3.x to v4.1.0
 
 <Steps>
 <Step title="Raise Your Minimum SDK">
@@ -234,11 +294,11 @@ android {
 </Step>
 
 <Step title="Update Dependency">
-Update your `build.gradle` to use SDK v4.0.0:
+Update your `build.gradle` to use SDK v4.1.0:
 
 ```groovy
 dependencies {
-    implementation 'com.github.gameballers:gb-mobile-android:4.0.0'
+    implementation 'com.github.gameballers:gb-mobile-android:4.1.0'
 }
 ```
 </Step>
@@ -308,7 +368,7 @@ Test your integration. Aside from the `capturedLinkCallback` rename, existing co
 </Step>
 </Steps>
 
-### From v2.x to v4.0.0
+### From v2.x to v4.1.0
 
 <Steps>
 <Step title="Raise Your Minimum SDK">
@@ -324,11 +384,11 @@ android {
 </Step>
 
 <Step title="Update Dependency">
-Update your `build.gradle` to use SDK v4.0.0:
+Update your `build.gradle` to use SDK v4.1.0:
 
 ```groovy
 dependencies {
-    implementation 'com.github.gameballers:gb-mobile-android:4.0.0'
+    implementation 'com.github.gameballers:gb-mobile-android:4.1.0'
 }
 ```
 </Step>
@@ -357,7 +417,7 @@ Test all Gameball functionality to ensure the migration is successful.
 ## Compatibility
 
 - **Minimum SDK**: Android API 24 (Android 7.0) as of v4.0.0
-- **Target SDK**: Android API 34
+- **Compile SDK**: Android API 34
 - **Kotlin**: 2.0.0+
 - **AndroidX**: Required
 - **Gradle**: 7.0+

@@ -1,12 +1,43 @@
 ---
 title: "How Do I Migrate to the React Native SDK v4?"
 sidebarTitle: "Migration Notes"
-description: "Upgrade from v3 to v4.0.0, or migrate from v2 to v4.0.0"
+description: "Upgrade from v4.0.x or v3 to v4.1.0, or migrate from v2 to v4.1.0"
 ---
 
 # Migration Notes & Changelog
 
-This guide helps you upgrade from Gameball React Native SDK v3 to v4.0.0, and migrate from v2 to v4.0.0.
+This guide helps you upgrade from Gameball React Native SDK v4.0.x or v3 to v4.1.0, and migrate from v2 to v4.1.0.
+
+## What's New in v4.1.0
+
+<Info>
+**No breaking changes.** v4.1.0 adds game campaigns to in-app messaging, campaigns that match any of their conditions, and reporting of the app opens a Gameball push led to (Android). Update the dependency; everything else is optional.
+</Info>
+
+### New Features in v4.1.0
+
+- **Game Campaigns**: a game campaign launched as an App Popup arrives with your in-app messages and opens on its own trigger. If you already mount `<GameballInAppMessages />` and call `startInAppMessaging`, there is nothing to integrate. See [Game Campaigns](/installation-guides/v4/react-native/in-app-messaging#game-campaigns)
+- **Any Conditions**: a campaign set to match any of its event conditions shows when one of them matches. Such campaigns were skipped before
+- **Influenced Opens (Android)**: call `handlePushReceived(payload, sentTime?)` from RNFirebase's `setBackgroundMessageHandler` and `onMessage`, and the SDK reports the app opens a push led to without a tap. See [Report Influenced Opens](/installation-guides/v4/react-native/push-notifications#report-influenced-opens)
+- **Push Taps Counted Once**: `handlePushClick` counts each tap once per app run, even when you hand it over before calling `init`. Keep calling it from your tap handlers. See [Track Push Clicks](/installation-guides/v4/react-native/push-notifications#track-push-clicks)
+
+### Fixes in v4.1.0
+
+- In-app messages and games stay in the safe area on every edge when the device rotates, and `insets` on `<GameballInAppMessages />` now takes `left` and `right`
+- A game's end date sent without a time zone is read as UTC, so games no longer end early or late by the device's UTC offset
+
+### Not Yet Supported in v4.1.0
+
+- Screen triggers don't fire in mobile apps. Use a session-start or custom-event trigger
+- Influenced opens on iOS, where JavaScript doesn't run for notifications that arrive in the background. Dismissed notifications aren't reported on either platform
+
+### Migrate v4.0.x → v4.1.0 (No Breaking Changes)
+
+- Update to `react-native-gameball@^4.1.0`. No code changes are required.
+- (Optional) Call `handlePushReceived` from `setBackgroundMessageHandler` and `onMessage` to report influenced opens on Android.
+- Keep calling `handlePushClick` from your notification tap handlers.
+
+---
 
 ## What's New in v4.0.0
 
@@ -25,7 +56,7 @@ This guide helps you upgrade from Gameball React Native SDK v3 to v4.0.0, and mi
 
 - Set `minSdkVersion` to 24 in `android/build.gradle`.
 - Set the iOS deployment target to 15.0 in `ios/Podfile` (`platform :ios, '15.0'`) and in Xcode, then run `pod install`.
-- Update to `react-native-gameball@^4.0.0`.
+- Update to `react-native-gameball@^4.1.0`.
 - Coming from v3.1.x or earlier, install the peer dependencies the SDK has required since v3.3.1. The **Install Peer Dependencies** step below lists them.
 - (Optional) Adopt in-app messaging. See [In-App Messaging](/installation-guides/v4/react-native/in-app-messaging).
 - (Optional) If you build `purchase` events yourself, replace them with `logPurchase` rather than sending both.
@@ -192,7 +223,7 @@ const profileRequest: ShowProfileRequest = {
 await GameballApp.getInstance().showProfile(profileRequest);
 
 // Optional: Override session token for this request (updates global token)
-await GameballApp.getInstance().showProfile(profileRequest, undefined, 'customer-token');
+await GameballApp.getInstance().showProfile(profileRequest, 'customer-token');
 ```
 
 ### 5. Key Naming Changes
@@ -207,7 +238,51 @@ await GameballApp.getInstance().showProfile(profileRequest, undefined, 'customer
 
 ## Migration Steps
 
-### From v3.x to v4.0.0
+### From v4.0.x to v4.1.0 (No Breaking Changes)
+
+<Info>
+v4.1.0 is a minor release. Update the dependency; no code changes are required.
+</Info>
+
+<Steps>
+<Step title="Update Dependency">
+Update your `package.json` to use SDK v4.1.0:
+
+```json
+{
+  "dependencies": {
+    "react-native-gameball": "^4.1.0"
+  }
+}
+```
+
+Run `npm install` or `yarn install`, then `cd ios && pod install`.
+</Step>
+
+<Step title="(Optional) Report Influenced Opens">
+On Android, call `handlePushReceived` from RNFirebase's background handler in `index.js` and from `onMessage`:
+
+```javascript
+// index.js, before AppRegistry.registerComponent
+messaging().setBackgroundMessageHandler((remoteMessage) =>
+  GameballApp.getInstance().handlePushReceived(remoteMessage.data, remoteMessage.sentTime)
+);
+
+// In the app
+messaging().onMessage((remoteMessage) => {
+  GameballApp.getInstance().handlePushReceived(remoteMessage.data, remoteMessage.sentTime);
+});
+```
+
+See [Report Influenced Opens](/installation-guides/v4/react-native/push-notifications#report-influenced-opens).
+</Step>
+
+<Step title="Test">
+Tap a Gameball push: the console logs `GameballApp engagement push_click` once. If you adopted influenced opens, receive a Gameball push on Android, open the app without tapping it, and look for `GameballApp engagement influenced_open`.
+</Step>
+</Steps>
+
+### From v3.x to v4.1.0
 
 <Steps>
 <Step title="Raise Platform Minimums">
@@ -222,12 +297,12 @@ Also set `IPHONEOS_DEPLOYMENT_TARGET` to 15.0 for your app target in Xcode.
 </Step>
 
 <Step title="Update Dependency">
-Update your `package.json` to use SDK v4.0.0:
+Update your `package.json` to use SDK v4.1.0:
 
 ```json
 {
   "dependencies": {
-    "react-native-gameball": "^4.0.0"
+    "react-native-gameball": "^4.1.0"
   }
 }
 ```
@@ -340,7 +415,7 @@ const config: GameballConfig = {
 };
 ```
 
-**Important**: In React Native SDK, the `sessionToken` parameter updates the global token when passed to any method.
+**Important**: The token you pass to any method replaces the stored session token, and a call without one clears it. If you use session tokens, pass the token on every call.
 </Step>
 
 <Step title="Test">
@@ -348,7 +423,7 @@ Test your integration. All existing code should work unchanged.
 </Step>
 </Steps>
 
-### From v2.x to v4.0.0
+### From v2.x to v4.1.0
 
 <Steps>
 <Step title="Raise Platform Minimums">
@@ -363,12 +438,12 @@ Also set `IPHONEOS_DEPLOYMENT_TARGET` to 15.0 for your app target in Xcode.
 </Step>
 
 <Step title="Update Dependency">
-Update your `package.json` to use SDK v4.0.0:
+Update your `package.json` to use SDK v4.1.0:
 
 ```json
 {
   "dependencies": {
-    "react-native-gameball": "^4.0.0"
+    "react-native-gameball": "^4.1.0"
   }
 }
 ```
@@ -404,7 +479,7 @@ Update event structure to use `events` object with nested properties.
 </Step>
 
 <Step title="Update Profile Widget">
-Replace `GameballWidget` component with `showProfile` method calls.
+Keep `<GameballWidget />` mounted once near the root of your app, and open it with `showProfile` calls instead of the component's ref. See [Mount the Widget](/installation-guides/v4/react-native/show-profile#mount-the-widget).
 </Step>
 
 <Step title="Add Type Definitions">
@@ -426,13 +501,13 @@ Test all Gameball functionality on both iOS and Android to ensure the migration 
 
 ## Additional Resources
 
-- Check the [SDK repository's CHANGELOG.md](https://github.com/gameballers/gameball-react-native/blob/release-4.0.0/CHANGELOG.md) for detailed version history
-- Review [MIGRATION.md](https://github.com/gameballers/gameball-react-native/blob/release-4.0.0/MIGRATION.md) in the repository for more migration details
-- View [RELEASE_NOTES.md](https://github.com/gameballers/gameball-react-native/blob/release-4.0.0/RELEASE_NOTES.md) for v4.0.0 release details
+- Check the [SDK repository's CHANGELOG.md](https://github.com/gameballers/gameball-react-native/blob/release-4.1.0/CHANGELOG.md) for detailed version history
+- Review [MIGRATION.md](https://github.com/gameballers/gameball-react-native/blob/release-4.1.0/MIGRATION.md) in the repository for more migration details
+- View [RELEASE_NOTES.md](https://github.com/gameballers/gameball-react-native/blob/release-4.1.0/RELEASE_NOTES.md) for v4.1.0 release details
 - Visit [Gameball Docs](/) for the latest documentation
 
 <Warning>
-For version-specific details, refer to the [gameball-react-native repository](https://github.com/gameballers/gameball-react-native/tree/release-4.0.0) on branch `release-4.0.0`.
+For version-specific details, refer to the [gameball-react-native repository](https://github.com/gameballers/gameball-react-native/tree/release-4.1.0) on branch `release-4.1.0`.
 </Warning>
 
 <Tip>

@@ -8,12 +8,32 @@ description: "Display the Gameball customer profile widget in your React Native 
 
 Display the Gameball customer profile widget that contains customer details, available reward campaigns, leaderboard, and more.
 
+## Mount the Widget
+
+`showProfile` opens the `<GameballWidget />` your app has mounted. Mount it once, near the root of your app and after your navigator, so it draws over your screens. It needs no props:
+
+```tsx App.tsx
+import { GameballWidget } from 'react-native-gameball';
+
+export default function App() {
+  return (
+    <>
+      <NavigationContainer>{/* your app */}</NavigationContainer>
+      <GameballWidget />
+    </>
+  );
+}
+```
+
+<Warning>
+If no `<GameballWidget />` is mounted, `showProfile` shows nothing. The SDK warns about it in development builds only.
+</Warning>
+
 ## Basic Usage
 
 <div className="security-banner">
-  <div className="security-banner-icon">🔒</div>
   <div className="security-banner-content">
-    <strong>Secure API Access:</strong> To benefit from v4.1 secure API endpoints, pass the <code>sessionToken</code> parameter when showing the profile widget (required in upcoming SDK v4). This enables automatic routing to v4.1 secure endpoints. <a href="/api-reference/introduction-v4.1">Learn more about v4.1 →</a>
+    <strong>Secure API Access:</strong> To benefit from v4.1 secure API endpoints, pass the <code>sessionToken</code> parameter when showing the profile widget. This enables automatic routing to v4.1 secure endpoints. <a href="/api-reference/introduction-v4.1">Learn more about v4.1 →</a>
   </div>
 </div>
 
@@ -34,19 +54,6 @@ try {
 } catch (error) {
   console.error('Error showing profile:', error);
 }
-
-// With session token override
-try {
-  await GameballApp.getInstance().showProfile(profileRequest, undefined, 'customer-token');
-} catch (error) {
-  console.error('Error:', error);
-}
-
-// Using callbacks
-GameballApp.getInstance().showProfile(profileRequest, {
-  onSuccess: () => console.log('Profile shown'),
-  onError: (error) => console.error('Error:', error.message)
-});
 ```
 
 ## Request Parameters
@@ -56,7 +63,7 @@ Unique identifier for the customer whose profile to display (optional for guest 
 </ParamField>
 
 <ParamField body="showCloseButton" type="boolean">
-Show a close button in the widget. Defaults to `false`.
+Show a close button in the widget. Defaults to `true`.
 </ParamField>
 
 <ParamField body="openDetail" type="string">
@@ -64,19 +71,39 @@ Specific widget section to open: 'profile', 'achievements', 'rewards'. Opens the
 </ParamField>
 
 <ParamField body="hideNavigation" type="boolean">
-Hide widget navigation elements. Defaults to `false`.
+Hide widget navigation elements. When you don't set it, the widget's own default applies.
 </ParamField>
 
 <ParamField body="closeButtonColor" type="string">
-Close button color in hex format (e.g., '#FF6B6B'). Only applies if `showCloseButton` is `true`.
+Close button color in hex format (e.g., '#FF6B6B'). Only applies if `showCloseButton` is `true`. Defaults to `#CECECE`.
+</ParamField>
+
+<ParamField body="lang" type="string">
+Language for this presentation only (v3.3.1+). See [Widget Language](#widget-language).
+</ParamField>
+
+<ParamField body="mobile" type="string">
+Customer mobile number, used for channel merging.
+</ParamField>
+
+<ParamField body="email" type="string">
+Customer email address, used for channel merging.
+</ParamField>
+
+<ParamField body="externalLinkCallback" type="(url: string) => void">
+Receives links that leave the widget for a non-Gameball site, so you can open them your own way. Links tagged `gbExternalBrowser=true` always open in the device browser. See [Handle External Links](#handle-external-links).
+</ParamField>
+
+<ParamField body="widgetEventCallback" type="(event, error?) => void">
+Receives events the widget posts, such as a finished game (v3.3.1+). See [Widget Events](#widget-events).
 </ParamField>
 
 <ParamField body="sessionToken" type="string">
-Optional session token to override the global token for this specific request. Required in upcoming SDK v4.
+Optional session token for this presentation, passed as the second argument of `showProfile`.
 </ParamField>
 
 <Info>
-In React Native SDK, passing a sessionToken parameter updates the global session token. Pass `undefined` to clear the global token, or omit it to use the current global token.
+The token you pass replaces the stored session token, and a call without one clears it. If you use session tokens, pass the token on every call.
 </Info>
 
 ### Validation Rules
@@ -143,6 +170,72 @@ const guestRequest: ShowProfileRequest = {
 
 await GameballApp.getInstance().showProfile(guestRequest);
 ```
+
+### Handle External Links
+
+Links to Gameball pages load inside the widget. A link to any other site opens in the device browser, unless you pass `externalLinkCallback` to handle it yourself, for example in an in-app browser. Links the widget tags with `gbExternalBrowser=true` always open in the device browser.
+
+```typescript
+await GameballApp.getInstance().showProfile({
+  customerId: 'customer-123',
+  externalLinkCallback: (url) => {
+    // Open the link your own way, e.g. an in-app browser or your router
+  },
+});
+```
+
+### Channel Merging
+
+Pass the customer's `mobile` and `email` so Gameball can merge the customer's channels:
+
+```typescript
+await GameballApp.getInstance().showProfile({
+  customerId: 'customer-123',
+  mobile: '+201234567890',
+  email: 'customer@example.com',
+});
+```
+
+### Widget Language
+
+The widget uses the first language that is set: the `lang` you pass to `showProfile`, then the customer's `preferredLanguage`, then the SDK language, then `en`. Supported codes are `en`, `ar`, `fr`, `es`, `de`, `pt`, `pl`, `it`, `hu`, `zh-tw`, `nl`, `sv`, `no`, `dk` and `ja`; any other code falls back to `en`.
+
+```typescript
+const gameballApp = GameballApp.getInstance();
+
+// Change the SDK language without calling init() again.
+// It also becomes the last initialized customer's preferredLanguage.
+gameballApp.setLanguage('ar');
+
+// Override the language for one presentation only
+await gameballApp.showProfile({ customerId: 'customer-123', lang: 'en' });
+```
+
+`changeLanguage` still works, but it is deprecated in favor of `setLanguage` and accepts two-letter codes only.
+
+## Widget Events
+
+Pass a `widgetEventCallback` to react to events the widget posts, such as a customer finishing a game. Each event arrives as an object with a `type` and a `metadata` object. When an event can't be parsed, the callback receives `null` and an error:
+
+```typescript
+await GameballApp.getInstance().showProfile({
+  customerId: 'customer-123',
+  widgetEventCallback: (event, error) => {
+    if (error) return console.warn(error);
+    console.log(event?.type, event?.metadata);
+  },
+});
+```
+
+## Dismiss the Widget
+
+Close the widget from your app. The call does nothing when no widget is showing:
+
+```typescript
+GameballApp.getInstance().hideProfile();
+```
+
+The widget can also close itself from the web side by calling `window.GameballWidget.closeWidget()`.
 
 ## Implementation Examples
 
@@ -387,6 +480,8 @@ The widget content, design, and branding can be fully customized from your Gameb
 
 ## Error Handling
 
+`showProfile` rejects only when `init` hasn't been called yet:
+
 ```typescript
 const showProfileWithErrorHandling = async (customerId: string) => {
   const profileRequest: ShowProfileRequest = {
@@ -397,16 +492,8 @@ const showProfileWithErrorHandling = async (customerId: string) => {
   try {
     await GameballApp.getInstance().showProfile(profileRequest);
   } catch (error) {
-    if (error.message.includes('HTTP 401')) {
-      // Handle authentication error
-      console.error('Authentication failed');
-    } else if (error.message.includes('HTTP 500')) {
-      // Handle server error
-      console.error('Server error occurred');
-    } else {
-      // Handle general error
-      console.error('Failed to show profile:', error.message);
-    }
+    // The SDK isn't initialized yet: call init() first
+    console.error('Failed to show profile:', error);
   }
 };
 ```
@@ -431,7 +518,7 @@ Match the close button color with your app's theme using `closeButtonColor` for 
 </Step>
 
 <Step title="Error Handling">
-Always implement proper error handling to provide feedback when the widget fails to load.
+Catch the rejection `showProfile` returns when the SDK isn't initialized yet.
 </Step>
 
 <Step title="Loading States">
@@ -444,7 +531,7 @@ Consider showing the profile widget after a customer earns points to increase en
 </Tip>
 
 <Warning>
-Ensure you've initialized the customer with `initializeCustomer()` before calling `showProfile()` to guarantee the widget displays accurate customer data. Also, make sure `react-native-webview` is properly installed as the widget depends on it.
+Ensure you've initialized the customer with `initializeCustomer()` before calling `showProfile()` to guarantee the widget displays accurate customer data. Also, make sure `<GameballWidget />` is mounted and `react-native-webview` is properly installed, as the widget depends on it.
 </Warning>
 
 ## Next Steps

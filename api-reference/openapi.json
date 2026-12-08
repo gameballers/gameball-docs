@@ -5069,13 +5069,18 @@
                   },
                   "totalShipping": { 
                     "type": "number",
-                    "description": "Total shipping cost associated with the order.",
+                    "description": "Shipping cost of the order before tax. Send the tax on shipping in `shippingTax`.",
                     "example": 10
                   },
                   "totalTax": { 
                     "type": "number",
                     "description": "Total tax amount for the order.",
                     "example": 15
+                  },
+                  "shippingTax": {
+                    "type": "number",
+                    "description": "Tax charged on the shipping cost (`totalShipping`). Also include it in `totalTax`. When sent, the shipping tax earns points like product taxes, unless taxes or shipping are excluded from points in your settings. If omitted, shipping earns points on `totalShipping` only.",
+                    "example": 1.5
                   },
                   "lineItems": {
                     "type": "array",
@@ -5363,7 +5368,12 @@
                   },
                   "totalShipping": { 
                     "type": "number",
-                    "description": "Total shipping cost for the order.",
+                    "description": "Shipping cost of the order before tax. Send the tax on shipping in `shippingTax`.",
+                    "example": 0
+                  },
+                  "shippingTax": {
+                    "type": "number",
+                    "description": "Tax charged on `totalShipping`. Send the same value you will send on the order so the cashback matches.",
                     "example": 0
                   },
                   "lineItems": {
@@ -5625,12 +5635,16 @@
                   "totalShipping": {
                     "type": "number",
                     "minimum": 0,
-                    "description": "Shipping total."
+                    "description": "Shipping cost before tax. Send the tax on shipping in `shippingTax`."
                   },
                   "totalTax": {
                     "type": "number",
                     "minimum": 0,
                     "description": "Tax total."
+                  },
+                  "shippingTax": {
+                    "type": "number",
+                    "description": "Tax charged on `totalShipping`, also included in `totalTax`. Send the same value you will send on the order so the preview matches."
                   },
                   "lineItems": {
                     "type": "array",

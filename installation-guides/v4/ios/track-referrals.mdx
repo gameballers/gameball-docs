@@ -122,8 +122,8 @@ func registerNewCustomer(customerId: String, email: String) {
     do {
         let customerRequest = try InitializeCustomerRequest(
             customerId: customerId,
-            email: email,
-            referralCode: savedReferrerCode // Pass to Gameball if available
+            referralCode: savedReferrerCode, // Pass to Gameball if available
+            email: email
         )
 
         GameballApp.getInstance().initializeCustomer(customerRequest) { _, errorMessage in
@@ -145,85 +145,11 @@ func registerNewCustomer(customerId: String, email: String) {
 
 ---
 
-## Get Customer Referral Link
+## Display Referral Link (via Widget)
 
-Use the SDK to retrieve a customer’s unique referral code and shareable link.
+Customers can view and share their referral link in the Gameball profile widget. To open the widget, see [Show Profile Widget](/installation-guides/v4/ios/show-profile).
 
-```swift
-GameballApp.getInstance().getCustomerReferralInfo(for: "customer-123") { result in
-    switch result {
-    case .success(let referralInfo):
-        let referralCode = referralInfo.referralCode
-        let referralLink = referralInfo.referralLink
-
-        // Use in your UI or share flow
-        print("Referral code: \(referralCode)")
-        showShareSheet(with: referralLink)
-    case .failure(let error):
-        print("Failed to load referral info: \(error.localizedDescription)")
-    }
-}
-```
-
----
-
-## Share Referral Link
-
-### UIKit
-
-```swift
-func shareReferralLink(_ referralLink: String, from viewController: UIViewController) {
-    let message = "Join me on our app! Use my referral link: \(referralLink)"
-    let activityVC = UIActivityViewController(
-        activityItems: [message],
-        applicationActivities: nil
-    )
-
-    viewController.present(activityVC, animated: true)
-}
-```
-
----
-
-### SwiftUI
-
-```swift
-import SwiftUI
-import Gameball
-
-struct ReferralShareView: View {
-    @State private var showShareSheet = false
-    @State private var referralLink = ""
-
-    var body: some View {
-        Button("Share Referral Link") {
-            fetchReferralLink()
-        }
-        .sheet(isPresented: $showShareSheet) {
-            ActivityView(activityItems: ["Join me on our app! Use my referral link: \(referralLink)"])
-        }
-    }
-
-    func fetchReferralLink() {
-        GameballApp.getInstance().getCustomerReferralInfo(for: "customer-123") { result in
-            if case .success(let info) = result {
-                referralLink = info.referralLink
-                showShareSheet = true
-            }
-        }
-    }
-}
-
-struct ActivityView: UIViewControllerRepresentable {
-    let activityItems: [Any]
-
-    func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
-    }
-
-    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
-}
-```
+If you’re using a custom UI instead of the widget, contact Gameball support for referral link retrieval options.
 
 ---
 
@@ -231,7 +157,7 @@ struct ActivityView: UIViewControllerRepresentable {
 
 <Steps>
   <Step title="Referrer Gets a Link">
-    Existing customer retrieves their unique referral link from the app (via `getCustomerReferralInfo`).
+    Existing customer finds their unique referral link in the Gameball widget in your app.
   </Step>
   <Step title="Referrer Shares Link">
     The link is shared through social networks, messaging apps, or email.
@@ -253,6 +179,6 @@ struct ActivityView: UIViewControllerRepresentable {
 <Info>
   Configure referral rules, rewards, and eligibility in your Gameball dashboard.  
 
-    The SDK’s job is to pass the correct `referralCode` at registration and provide the sharable referral link.
+    The SDK’s job is to pass the correct `referralCode` at registration. Customers share their referral link from the Gameball widget.
 </Info>
 

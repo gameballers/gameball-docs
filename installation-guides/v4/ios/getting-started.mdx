@@ -1,10 +1,10 @@
 ﻿---
 title: "How Do I Get Started with the iOS SDK (v4)?"
 sidebarTitle: "Getting Started"
-description: "Install and set up Gameball iOS SDK v4.0.0"
+description: "Install and set up Gameball iOS SDK v4.1.0"
 ---
 
-This guide helps you install the **Gameball iOS SDK v4.0.0** and prepare your project for integration.\
+This guide helps you install the **Gameball iOS SDK v4.1.0** and prepare your project for integration.\
 Once installed, you will be ready to initialize the SDK and register customers.
 
 ---
@@ -49,8 +49,16 @@ In Xcode:
 https://github.com/gameballers/gameball-ios.git
 ```
 
-3. Select **Version 4.0.0** (or **Up to Next Major**)
+3. Select **Version 4.1.0** (or **Up to Next Major**)
 4. Click **Add Package**
+
+Or add it to your `Package.swift`:
+
+```swift Package.swift
+dependencies: [
+    .package(url: "https://github.com/gameballers/gameball-ios.git", from: "4.1.0")
+]
+```
 
 ---
 
@@ -70,13 +78,13 @@ Build your project to confirm the SDK was added successfully.
 
 ### Using Xcode
 
-```
+```text
 ⌘ + B
 ```
 
 ### Using terminal
 
-```
+```bash
 xcodebuild -workspace YourApp.xcworkspace \
            -scheme YourApp \
            -sdk iphonesimulator \
@@ -104,7 +112,7 @@ Proceed with:
 
 ## 7. Troubleshooting
 
-Below are common installation issues and fixes.
+Below are common installation and setup issues and fixes.
 
 ### Problem: “No such module ‘Gameball’”
 
@@ -131,11 +139,10 @@ Below are common installation issues and fixes.
 
 **Fixes:**
 
-- Run pod install
 - Remove/re-add the SPM package
 - Delete DerivedData:
 
-```
+```bash
 rm -rf ~/Library/Developer/Xcode/DerivedData
 ```
 
@@ -145,30 +152,42 @@ rm -rf ~/Library/Developer/Xcode/DerivedData
 
 **Fixes:**
 
-- Confirm you selected **4.0.0** (or newer) in the package dialog
+- Confirm you selected **4.1.0** (or newer) in the package dialog
 - Remove and re-add the package in Xcode
 - Verify network connectivity to GitHub
 
 ---
 
+### Problem: "SDK not initialized"
+
+`initializeCustomer` and `sendEvent` complete with `SDK not initialized. Call init() first`, and `showProfile` prints `Error: SDK not initialized`.
+
+**Fix:** Call ``GameballApp.getInstance().`init`(config:)`` at app launch, before any other SDK call. See [Initialize SDK](/installation-guides/v4/ios/initialize-sdk).
+
+---
+
+### Problem: `GameballError` when creating a request
+
+Request initializers throw before anything is sent: `emptyCustomerId` for an empty customer ID, `emptyEvents` for an `Event` with no events, and `missingDeviceToken` or `missingPushProvider` when only one of `deviceToken` and `pushProvider` is set.
+
+**Fix:** See the validation rules in [Initialize Customer Profile](/installation-guides/v4/ios/initialize-profile) and [Track Events](/installation-guides/v4/ios/track-events).
+
+---
+
+### Problem: The profile widget doesn't appear
+
+**Fixes:**
+
+- Initialize the SDK before calling `showProfile`.
+- The SDK presents the widget from your key window's root view controller. If that view controller is already presenting another screen, dismiss it first.
+
+---
+
 ## 8. Debug Logging
 
-The SDK includes built-in debug logging visible in Xcode’s console.
+The SDK writes its diagnostic lines to Xcode’s console. Filter on `Gameball` to see them:
 
-Filter logs by typing:
-
-```
-Gameball
-```
-
-Common categories include:
-
-- Initialization
-- Network
-- Events
-- Profile
-
-Use this during development to quickly diagnose issues.
-
-In-app messaging logs separately, prefixed `[GameballIAM]`. See [In-App Messaging](/installation-guides/v4/ios/in-app-messaging#logging-and-troubleshooting).
+- `GameballApp engagement …`: push engagement signals, logged as `GameballApp engagement push_received`, `push_click`, `app_open` and `influenced_open`. `push_received` comes from your Notification Service Extension's process.
+- `[GameballIAM] …`: in-app messaging decisions. See [In-App Messaging](/installation-guides/v4/ios/in-app-messaging#logging-and-troubleshooting).
+- `Error: SDK not initialized`: `showProfile` was called before `init`.
 

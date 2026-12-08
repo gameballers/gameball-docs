@@ -1,12 +1,12 @@
 ---
 title: "How Do I Get Started with the Android SDK (v4)?"
 sidebarTitle: "Getting Started"
-description: "Install Gameball Android SDK v4.0.0 and set up your project"
+description: "Install Gameball Android SDK v4.1.0 and set up your project"
 ---
 
 # Installation & Setup
 
-This guide helps you set up your project and install the **Gameball Android SDK v4.0.0**.\
+This guide helps you set up your project and install the **Gameball Android SDK v4.1.0**.\
 After completing these steps, proceed to **Initialize the SDK** to start using Gameball in your app.
 
 ---
@@ -16,7 +16,7 @@ After completing these steps, proceed to **Initialize the SDK** to start using G
 Your project must meet the following minimum requirements:
 
 - **Minimum SDK Version:** 24 (Android 7.0)
-- **Target SDK Version:** 34
+- **Compile SDK Version:** 34
 - **Kotlin:** 2.0.0+
 - **AndroidX:** Required
 - **Internet permission** in your `AndroidManifest.xml`:
@@ -24,6 +24,8 @@ Your project must meet the following minimum requirements:
 ```xml
 <uses-permission android:name="android.permission.INTERNET" />
 ```
+
+From 4.1.0, the SDK's own manifest declares a non-exported receiver for swipe-aways of Gameball pushes, and the SDK depends on `androidx.lifecycle:lifecycle-process` 2.6.2, which `appcompat` already resolves. You don't add either yourself.
 
 <Note>
 **Upgrading from v3?** Version 4.0.0 raises the minimum SDK version to 24 (Android 7.0). Every v3 call works unchanged. See [Migration Notes](/installation-guides/v4/android/migration-notes).
@@ -60,7 +62,7 @@ In your **app-level** `build.gradle`:
 
 ```groovy
 dependencies {
-  implementation 'com.github.gameballers:gb-mobile-android:4.0.0'
+  implementation 'com.github.gameballers:gb-mobile-android:4.1.0'
 }
 ```
 
@@ -68,13 +70,36 @@ dependencies {
 
 ### 3. (Optional) Maven Installation
 
-If you are using Maven:
+If you are using Maven, add the repositories to your `pom.xml`:
+
+```xml
+<repositories>
+  <repository>
+    <id>google</id>
+    <url>https://maven.google.com</url>
+  </repository>
+  <repository>
+    <id>central</id>
+    <url>https://repo1.maven.org/maven2</url>
+  </repository>
+  <repository>
+    <id>jitpack</id>
+    <url>https://jitpack.io</url>
+  </repository>
+  <repository>
+    <id>huawei</id>
+    <url>https://developer.huawei.com/repo/</url>
+  </repository>
+</repositories>
+```
+
+Then add the dependency:
 
 ```xml
 <dependency>
   <groupId>com.github.gameballers</groupId>
   <artifactId>gb-mobile-android</artifactId>
-  <version>4.0.0</version>
+  <version>4.1.0</version>
 </dependency>
 ```
 
@@ -82,7 +107,7 @@ If you are using Maven:
 
 ## ProGuard / R8 Configuration
 
-If you are using ProGuard or R8, add the following rules to your [proguard-rules.pro](http://proguard-rules.pro):
+If you are using ProGuard or R8, add the following rules to your `proguard-rules.pro`:
 
 ```proguard
 # Gameball SDK
@@ -95,17 +120,13 @@ If you are using ProGuard or R8, add the following rules to your [proguard-rules
 -keep class com.google.gson.** { *; }
 ```
 
-<Info>
-  The SDK automatically enables debug logging in debug builds. Network requests and responses are logged when `BuildConfig.DEBUG` is `true`.
-</Info>
-
 ---
 
 ## Troubleshooting Setup
 
 <AccordionGroup>
   <Accordion title="Dependency Not Found">
-    **Symptoms:** Gradle cannot resolve `com.github.gameballers:gb-mobile-android:4.0.0`. **Solutions:**
+    **Symptoms:** Gradle cannot resolve `com.github.gameballers:gb-mobile-android:4.1.0`. **Solutions:**
 
     - Ensure `jitpack.io` and Huawei repos are added under `repositories`.
     - Sync Gradle again from Android Studio.
@@ -124,25 +145,23 @@ If you are using ProGuard or R8, add the following rules to your [proguard-rules
 
 ## Debug Logging
 
-The SDK logs useful information when BuildConfig.DEBUG is true.
-
 ### Logcat Tags
 
-| **Tag**              | **Description**                      |
-| :------------------- | :----------------------------------- |
-| `GameballApp`        | General SDK operations and lifecycle |
-| `LoggingInterceptor` | Network requests and responses       |
-| `HeaderInterceptor`  | Request headers and authentication   |
-| `GameballIAM`        | In-app messaging (v4.0.0+): why a campaign was shown or skipped |
+| **Tag**       | **Description** |
+| :------------ | :-------------- |
+| `GameballApp` | General SDK operations and lifecycle. From 4.1.0, also push engagement signals: `engagement push_received`, `push_click`, `push_dismiss`, `app_open`, and `influenced_open` (`push_received`, `push_dismiss`, and `influenced_open` only when you call `handlePushIntent`) |
+| `GameballIAM` | In-app messaging (v4.0.0+): why a campaign was shown or skipped |
 
 #### Example:
 
 ```bash
-adb logcat -s GameballApp LoggingInterceptor HeaderInterceptor GameballIAM
+adb logcat -s GameballApp GameballIAM
 ```
 
+Detailed network request and response logs follow the SDK's own build type, not your app's.
+
 <Tip>
-  No extra configuration is required, debug logs are automatically enabled in debug builds.
+  In-app messaging logs are on in debuggable builds and off in release builds. To turn them on in a release build while you reproduce an issue, set `GameballApp.inAppMessagingLogging = true` (Java: `GameballApp.setInAppMessagingLogging(true)`).
 </Tip>
 
 ## Next Steps

@@ -1,7 +1,7 @@
 ---
 title: "How Do I Get Started with the React Native SDK (v4)?"
 sidebarTitle: "Getting Started"
-description: "Install Gameball React Native SDK v4.0.0"
+description: "Install Gameball React Native SDK v4.1.0"
 ---
 
 # Getting Started
@@ -15,7 +15,7 @@ description: "Install Gameball React Native SDK v4.0.0"
 - **Android**: API level 24+ (Android 7.0)
 
 <Note>
-**Upgrading from v3?** Version 4.0.0 raises the minimum versions to iOS 15.0 and Android API 24. Every v3 call works unchanged. See [Migration Notes](/installation-guides/v4/react-native/migration-notes).
+**Upgrading?** From v4.0.x, version 4.1.0 needs no code changes. From v3, version 4.0.0 raised the minimum versions to iOS 15.0 and Android API 24, and every v3 call works unchanged. See [Migration Notes](/installation-guides/v4/react-native/migration-notes).
 </Note>
 
 ## Install the SDK
@@ -24,11 +24,11 @@ Install the package using npm or yarn:
 
 <CodeGroup>
 ```bash npm
-npm install react-native-gameball@^4.0.0
+npm install react-native-gameball@^4.1.0
 ```
 
 ```bash yarn
-yarn add react-native-gameball@^4.0.0
+yarn add react-native-gameball@^4.1.0
 ```
 </CodeGroup>
 
@@ -46,7 +46,7 @@ yarn add @react-native-async-storage/async-storage react-native-device-info reac
 ```
 </CodeGroup>
 
-`react-native-safe-area-context` is optional. When your app has it, in-app messages sit exactly clear of the notch and the home indicator.
+`react-native-safe-area-context` is optional. When your app has it, in-app messages and game campaigns stay clear of the notch, the Dynamic Island and the home indicator, and follow the safe area when the device rotates.
 
 ## iOS Setup
 
@@ -66,32 +66,19 @@ Set `IPHONEOS_DEPLOYMENT_TARGET` to 15.0 for your app target in Xcode as well.
 
 ## Android Setup
 
-Ensure `INTERNET` permission is declared in `android/app/src/main/AndroidManifest.xml`:
-
-```xml
-<uses-permission android:name="android.permission.INTERNET" />
-```
-
-Your `android/app/build.gradle` should have minimum SDK version 24:
+Set the minimum SDK version to 24 in `android/app/build.gradle`:
 
 ```gradle
 android {
     defaultConfig {
         minSdkVersion 24
-        targetSdkVersion 34
     }
 }
 ```
 
-## ProGuard Configuration (Android)
-
-If using ProGuard, add to `android/app/proguard-rules.pro`:
-
-```proguard
--keep class com.gameballsdk.** { *; }
--keepnames class * extends com.gameballsdk.**
--dontwarn com.gameballsdk.**
-```
+<Note>
+The SDK ships no native Android code, so it needs no ProGuard rules of its own.
+</Note>
 
 ## Metro Configuration
 
@@ -128,6 +115,7 @@ If there are no import errors, you're ready to initialize the SDK!
 **Symptoms:** Profile widget doesn't appear when called
 
 **Solutions:**
+- Mount `<GameballWidget />` once near the root of your app. `showProfile` opens it. See [Mount the Widget](/installation-guides/v4/react-native/show-profile#mount-the-widget)
 - Ensure `react-native-webview` is properly installed and linked
 - Check that the API key is valid and the customer is initialized
 - Verify network connectivity
@@ -176,21 +164,10 @@ If there are no import errors, you're ready to initialize the SDK!
 
 ### Debug Logging
 
-For detailed debug logging during development:
+The SDK logs to the JavaScript console:
 
-```bash
-# iOS
-npx react-native run-ios --verbose
-
-# Android
-npx react-native run-android --verbose
-```
-
-<Tip>
-Use the `--verbose` flag when running your app to see detailed SDK logs and network operations during development.
-</Tip>
-
-In-app messaging logs separately, prefixed `[GameballIAM]`. See [In-App Messaging](/installation-guides/v4/react-native/in-app-messaging#logging-and-troubleshooting).
+- In-app messaging logs are prefixed `[GameballIAM]`. They are on in development builds and off in release builds; pass `debug: true` to `init` to turn them on while you reproduce an issue. See [In-App Messaging](/installation-guides/v4/react-native/in-app-messaging#logging-and-troubleshooting).
+- Push engagement signals are logged as `GameballApp engagement push_received`, `push_click`, `app_open` and `influenced_open`. See [Push Notifications](/installation-guides/v4/react-native/push-notifications).
 
 ## Next Steps
 

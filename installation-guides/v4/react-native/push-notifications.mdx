@@ -1,12 +1,12 @@
 ---
 title: "How Do I Set Up Push Notifications in the React Native SDK (v4)?"
 sidebarTitle: "Push Notifications"
-description: "Register device tokens for Firebase or Huawei push providers"
+description: "Register Firebase or Huawei push tokens, report clicks on Gameball pushes, and report the app opens they lead to"
 ---
 
 # Push Notifications
 
-Gameball React Native SDK supports registering push tokens for **Firebase** and **Huawei** devices. Pass the token and provider when initializing the customer.
+Gameball React Native SDK supports registering push tokens for **Firebase** and **Huawei** devices. Pass the token and provider when initializing the customer. With Firebase, the SDK can also report clicks on Gameball pushes and, on Android, the app opens a push led to without a tap.
 
 ## Register the Push Token
 
@@ -46,15 +46,7 @@ messaging().onTokenRefresh(async (token) => {
 
 ## Huawei Devices
 
-```typescript
-import { GameballApp, PushProvider } from 'react-native-gameball';
-
-await GameballApp.getInstance().initializeCustomer({
-  customerId: 'customer-123',
-  deviceToken: hmsToken,
-  pushProvider: PushProvider.huawei,
-});
-```
+On Huawei devices without Google Play Services, register the Push Kit token the same way as in [Register the Push Token](#register-the-push-token), with `PushProvider.huawei`.
 
 <Tip>
 Call `initializeCustomer` after login/registration with the latest token to keep notifications working.
@@ -64,3 +56,69 @@ Call `initializeCustomer` after login/registration with the latest token to keep
 Registering a new token adds it to the customer's devices. Tokens registered earlier keep receiving notifications until Firebase or Huawei reports them as invalid. Gameball has no way to remove a token, so a device keeps receiving the customer's notifications after the customer logs out.
 </Note>
 
+## Track Push Clicks
+
+Report clicks (taps) on Gameball pushes so they're counted in the campaign's metrics. Call `handlePushClick` with the notification's data from both of your tap handlers:
+
+```typescript
+import messaging from '@react-native-firebase/messaging';
+import { GameballApp } from 'react-native-gameball';
+
+// A tap brought the app back from the background
+messaging().onNotificationOpenedApp((remoteMessage) => {
+  GameballApp.getInstance().handlePushClick(remoteMessage.data);
+});
+
+// A tap launched the app
+messaging()
+  .getInitialNotification()
+  .then((remoteMessage) => {
+    if (remoteMessage) GameballApp.getInstance().handlePushClick(remoteMessage.data);
+  });
+```
+
+`handlePushClick` returns `true` for a Gameball push and `false` for any other. From SDK 4.1.0, a tap counts once per app run, so calling it from both handlers is safe, and a tap you hand over before calling `init` is reported once you call it.
+
+<Warning>
+Call `handlePushClick` only when the customer taps a notification, never when a push arrives. To report arrivals, use `handlePushReceived` (below).
+</Warning>
+
+<Note>
+The full signature is `handlePushClick(payload, callback?, sessionToken?)`. As with the other calls, the token you pass replaces the stored session token and a call without one clears it, so pass your token here too if you use session tokens.
+</Note>
+
+## Report Influenced Opens
+
+An influenced open is an app open within 30 minutes of a Gameball push the customer didn't tap. These appear in your [push campaign metrics](/product-documentation/communication-campaigns/create-and-configure-mobile-push-campaigns#push-delivery-and-engagement-metrics). The SDK watches app opens from `init` on. From SDK 4.1.0, tell it when a push arrives by calling `handlePushReceived` with the message's data and sent time, in the background handler in `index.js`:
+
+```javascript index.js
+import { AppRegistry } from 'react-native';
+import messaging from '@react-native-firebase/messaging';
+import { GameballApp } from 'react-native-gameball';
+import App from './App';
+
+// Register before AppRegistry.registerComponent
+messaging().setBackgroundMessageHandler((remoteMessage) =>
+  GameballApp.getInstance().handlePushReceived(remoteMessage.data, remoteMessage.sentTime)
+);
+
+AppRegistry.registerComponent('YourApp', () => App);
+```
+
+And for pushes that arrive while your app is in the foreground:
+
+```typescript
+messaging().onMessage((remoteMessage) => {
+  GameballApp.getInstance().handlePushReceived(remoteMessage.data, remoteMessage.sentTime);
+});
+```
+
+`handlePushReceived` ignores pushes that aren't Gameball's and works before `init`, which is why it can run in the background handler. An open caused by a tap counts as a click, never as an influenced open, so keep `handlePushClick` in your tap handlers.
+
+<Warning>
+Influenced opens are an Android feature. iOS doesn't run JavaScript for notifications that arrive while your app is in the background, so the SDK can't see those pushes there. Dismissed notifications aren't reported on either platform.
+</Warning>
+
+<Tip>
+To check your integration, watch the console: a tap logs `GameballApp engagement push_click` once, and an influenced open logs `GameballApp engagement influenced_open`.
+</Tip>

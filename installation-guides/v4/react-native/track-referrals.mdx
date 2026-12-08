@@ -79,6 +79,7 @@ useEffect(() => {
 ```tsx
 import { Adjust, AdjustConfig } from '@adjust/react-native-adjust';
 import { Linking } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 useEffect(() => {
   const config = new AdjustConfig('YOUR_APP_TOKEN', AdjustConfig.ENVIRONMENT_SANDBOX);
@@ -102,7 +103,7 @@ useEffect(() => {
 When registering a new customer, include the stored referral code if it exists:
 ```tsx
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { GameballApp, InitializeCustomerRequest } from 'gameball-react-native';
+import { GameballApp, InitializeCustomerRequest } from 'react-native-gameball';
 
 async function registerCustomer() {
   const referrerCode = await AsyncStorage.getItem('referrerCode');

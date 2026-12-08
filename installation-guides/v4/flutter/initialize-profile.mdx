@@ -9,14 +9,15 @@ description: "Register customers and show the Gameball profile widget"
 Register or update a customer whenever they log in or register in your app. This allows Gameball to attach events and rewards to the customer profile.
 
 <div className="security-banner">
-  <div className="security-banner-icon">🔒</div>
   <div className="security-banner-content">
-    <strong>Secure API Access:</strong> To benefit from v4.1 secure API endpoints, pass the <code>sessionToken</code> parameter when calling methods (required in upcoming SDK v4). This enables automatic routing to v4.1 secure endpoints. <a href="/api-reference/introduction-v4.1">Learn more about v4.1 →</a>
+    <strong>Secure API Access:</strong> To benefit from v4.1 secure API endpoints, pass the <code>sessionToken</code> parameter when calling methods. This enables automatic routing to v4.1 secure endpoints. <a href="/api-reference/introduction-v4.1">Learn more about v4.1 →</a>
   </div>
 </div>
 
 ```dart
 import 'package:gameball_sdk/gameball_sdk.dart';
+import 'package:gameball_sdk/models/requests/customer_attributes.dart';
+import 'package:gameball_sdk/models/requests/initialize_customer_request.dart';
 
 final attributes = CustomerAttributesBuilder()
     .displayName("John Doe")
@@ -43,11 +44,6 @@ gameballApp.initializeCustomer(request, (response, error) {
     print("Error: $error");
   }
 });
-
-// With session token override
-gameballApp.initializeCustomer(request, (response, error) {
-  // Handle response
-}, sessionToken: "customer-token");
 ```
 
 ## Request Parameters
@@ -60,6 +56,18 @@ Unique identifier for the customer. This should never change for a given custome
 Customer attributes built using `CustomerAttributesBuilder`.
 </ParamField>
 
+<ParamField body="email" type="string">
+Customer's email address.
+</ParamField>
+
+<ParamField body="mobile" type="string">
+Customer's mobile number.
+</ParamField>
+
+<ParamField body="referralCode" type="string">
+Referral code captured from the referral link the customer opened. See [Track Referrals](/installation-guides/v4/flutter/track-referrals).
+</ParamField>
+
 <ParamField body="deviceToken" type="string">
 Device token for push notifications (FCM or HMS). Required if `pushProvider` is set.
 </ParamField>
@@ -68,12 +76,16 @@ Device token for push notifications (FCM or HMS). Required if `pushProvider` is 
 Push notification provider: `PushProvider.firebase` or `PushProvider.huawei`. Required if `deviceToken` is set. The SDK sends it to the Gameball API as `pushServiceProvider`.
 </ParamField>
 
+<ParamField body="isGuest" type="bool">
+Ignored since v3.3.1. The SDK always initializes customers as registered.
+</ParamField>
+
 <ParamField body="sessionToken" type="string">
-Optional session token to override the global token for this specific request. Required in upcoming SDK v4.
+Optional session token for this request.
 </ParamField>
 
 <Info>
-In Flutter SDK, passing a sessionToken parameter updates the global token. Pass `null` to clear, or omit to use the current global token.
+The token you pass replaces the stored session token, and a call without one clears it. If you use session tokens, pass the token on every call.
 </Info>
 
 ### Validation Rules
@@ -85,7 +97,7 @@ In Flutter SDK, passing a sessionToken parameter updates the global token. Pass 
 
 ## CustomerAttributesBuilder Methods
 
-Build customer attributes using the builder pattern:
+Build customer attributes using the builder pattern. The SDK always sets the customer's `channel` to `mobile`.
 
 <Expandable title="CustomerAttributes Builder Methods">
   <ParamField body="displayName(String)" type="method">
@@ -109,7 +121,7 @@ Build customer attributes using the builder pattern:
   </ParamField>
   
   <ParamField body="gender(String)" type="method">
-  Sets gender: "M" for male, "F" for female.
+  Sets the customer's gender.
   </ParamField>
   
   <ParamField body="dateOfBirth(String)" type="method">
@@ -121,7 +133,7 @@ Build customer attributes using the builder pattern:
   </ParamField>
   
   <ParamField body="preferredLanguage(String)" type="method">
-  Sets the preferred language for notifications.
+  Sets the customer's preferred language as a supported code, such as `en` or `ar`. The SDK uses `en` for any other code, and still sends the value to Gameball as you passed it. See [Widget Language](/installation-guides/v4/flutter/show-profile#widget-language).
   </ParamField>
   
   <ParamField body="addCustomAttribute(String, String)" type="method">
@@ -153,6 +165,7 @@ Display the Gameball customer profile widget to show rewards, campaigns, and lea
 
 ```dart
 import 'package:gameball_sdk/gameball_sdk.dart';
+import 'package:gameball_sdk/models/requests/show_profile_request.dart';
 
 final profileRequest = ShowProfileRequestBuilder()
     .customerId("customer-123")        // Optional for guest mode
@@ -193,7 +206,7 @@ Close button color in hex format (e.g., "#FF0000").
 ### Validation Rules
 
 - No required fields (guest mode supported). Provide `customerId` for authenticated profiles.
-- `closeButtonColor` must be in hex format (#RRGGBB) if provided
+- `closeButtonColor` must use the `#RRGGBB` format. The SDK doesn't check it, and another format can break the widget when it opens
 
 ## Full Example
 
