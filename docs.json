@@ -51,6 +51,7 @@
                 "pages": [
                   "product-documentation/getting-started/what-is-gameball",
                   "product-documentation/getting-started/launch-checklist",
+          "product-documentation/getting-started/what-is-ask-gameball",
                   {
                     "group": "FAQs",
                     "pages": [
@@ -357,6 +358,7 @@
                 "group": "Admin Settings",
                 "pages": [
                   "product-documentation/admin-settings/get-api-keys",
+                  "product-documentation/admin-settings/connect-ai-agent-gameball-mcp",
                   "product-documentation/admin-settings/create-and-send-events",
                   "product-documentation/admin-settings/events-log",
                   "product-documentation/admin-settings/manage-customer-attributes",

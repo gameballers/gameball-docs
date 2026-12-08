@@ -1,0 +1,75 @@
+---
+title: "How Do I Connect an AI Agent to the Gameball MCP?"
+description: "Connect an AI agent, like Claude, to the Gameball MCP and manage your account in plain language, with the permissions you choose."
+---
+
+| Platform | Plan |
+|---|---|
+| Shopify | All Plans |
+| Salla | All Plans |
+| Non-platform Clients | All Plans |
+
+**Gameball's MCP** lets you connect an AI agent, like Claude, to your Gameball account and manage it in plain language. Ask it to create a campaign, look up a customer or change a tier, and it happens in your Gameball account.
+
+---
+
+## What Your Agent Can Do
+
+- Ask about your program data and get answers from your own account data.
+- Create and manage reward, communication and automation campaigns, segments, tiers, cashback and redemption options.
+- Look up customers by ID, name, email, phone, tier, tag, points or join date, see their activity, and add or remove tags or add or deduct points.
+- Manage account settings such as events, customer attributes, tags and your business details.
+- Check whether your program is live, and pause or resume it.
+
+---
+
+## Choose What the Agent Can Do
+
+You control access with one **Read** and **Write** permissions list. It is the same whether you create a token yourself or approve an app that connects.
+
+<Steps>
+  <Step title="Create a token yourself">
+    Go to **Settings → Integration**, create a token, and choose its Read and Write permissions.
+
+    {/* TODO: confirm the exact button and field labels for creating an MCP token in Settings → Integration */}
+  </Step>
+  <Step title="Or approve an app that connects">
+    When an app asks to connect, review the Read and Write permissions list and approve what you want it to do.
+  </Step>
+  <Step title="Connect your agent">
+    Add the Gameball MCP to your AI agent and ask it to manage your account.
+
+    {/* TODO: confirm the Gameball MCP server URL and per-client setup steps */}
+  </Step>
+</Steps>
+
+---
+
+## Important Notes
+
+<Warning>
+**Write Permissions**: An agent with Write permissions can change your account. Give each agent only the permissions it needs.
+</Warning>
+
+---
+
+## Common Questions
+
+<AccordionGroup>
+  <Accordion title="Is there a chat inside the dashboard instead?">
+    Yes. [Ask Gameball](/product-documentation/getting-started/what-is-ask-gameball) is a chat in your dashboard that answers questions and sets things up after you confirm.
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Related Articles
+
+<CardGroup cols={2}>
+  <Card title="What Is Ask Gameball?" icon="wand-magic-sparkles" href="/product-documentation/getting-started/what-is-ask-gameball">
+    Ask about your data and set things up from the dashboard chat.
+  </Card>
+  <Card title="Get API Keys" icon="key" href="/product-documentation/admin-settings/get-api-keys">
+    Find your API and secret keys.
+  </Card>
+</CardGroup>

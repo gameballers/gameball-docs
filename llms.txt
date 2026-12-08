@@ -6,6 +6,7 @@
 
 - [What is Gameball](https://docs.gameball.co/product-documentation/getting-started/what-is-gameball): Platform overview and key concepts
 - [Launch Checklist](https://docs.gameball.co/product-documentation/getting-started/launch-checklist): Steps to go live with your loyalty program
+- [What Is Ask Gameball?](https://docs.gameball.co/product-documentation/getting-started/what-is-ask-gameball): Chat in your dashboard that answers data questions and sets things up
 
 ## Understanding Your Customers
 
@@ -102,6 +103,7 @@
 ## Admin Settings
 
 - [Get API Keys](https://docs.gameball.co/product-documentation/admin-settings/get-api-keys): Find your API and secret keys
+- [Connect an AI Agent to the Gameball MCP](https://docs.gameball.co/product-documentation/admin-settings/connect-ai-agent-gameball-mcp): Manage your account from an AI agent with Read and Write permissions
 - [Manage Events](https://docs.gameball.co/product-documentation/admin-settings/create-and-send-events): Define and send custom events to Gameball
 - [Customer Attributes Settings](https://docs.gameball.co/product-documentation/admin-settings/manage-customer-attributes): Add custom fields to customer profiles
 - [Currency Settings](https://docs.gameball.co/product-documentation/admin-settings/configure-currency-settings): Set your store's currency for points calculations
