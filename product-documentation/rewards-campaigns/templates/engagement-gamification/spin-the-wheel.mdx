@@ -353,6 +353,10 @@ Games in the widget update dynamically based on customer eligibility, ensuring c
 If a customer no longer belongs to the game's target segment, the game is automatically removed from the widget and won't reappear unless eligibility is restored.
 </Note>
 
+### Coupon Uniqueness
+
+Coupon rewards won through Spin the Wheel are tied to the specific customer who earned them. Another customer cannot apply the same coupon code at checkout — attempting to do so returns a `422` error with the message `"this customer is not part of the eligible audience for this coupon."` This applies to all campaign reward coupons, not just Spin the Wheel.
+
 ### Anonymous Option
 
 - If you choose **Anonymous** as the audience, the campaign will be available to visitors who are not yet identified on your store.
