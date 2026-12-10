@@ -1607,7 +1607,7 @@
             "name": "direction",
             "in": "query",
             "schema": { "type": "string" },
-            "description": "Direction of the transaction: + (Accumulation - points or rewards added to the customer), - (Deduction - points or rewards removed from the customer)."
+            "description": "Direction of the transaction: positive or + (Accumulation - points or rewards added to the customer), negative or - (Deduction - points or rewards removed from the customer). In a URL, encode + as %2B."
           },
           {
             "name": "status",
@@ -1619,7 +1619,7 @@
             "name": "startAfter",
             "in": "query",
             "schema": { "type": "integer" },
-            "description": "Specifies the page will start after which transaction id. Defaults to 0."
+            "description": "Specifies the page will start after which Gameball transaction id. Defaults to 0."
           },
           {
             "name": "limit",
@@ -1632,6 +1632,30 @@
             "in": "query",
             "schema": { "type": "string" },
             "description": "Unique identifier for the customer that you can reference across the customer's whole lifetime. Could be a database ID, random string, email or anything that uniquely identifies the customer. This is used to filter the transactions of the specified customer."
+          },
+          {
+            "name": "transactionId",
+            "in": "query",
+            "schema": { "type": "string" },
+            "description": "The transaction ID in your system (e.g., order or invoice number). Returns the matching transactions and their reversals."
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": { "type": "string", "format": "date-time" },
+            "description": "The start date of the range, in UTC. Returns transactions created on or after this date."
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": { "type": "string", "format": "date-time" },
+            "description": "The end date of the range, in UTC. Returns transactions created on or before this date. A date without a time means midnight at the start of that day."
+          },
+          {
+            "name": "sortDirection",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["asc", "desc"], "default": "desc" },
+            "description": "Sort order of the transactions: asc (oldest first) or desc (newest first)."
           }
         ],
         "responses": {
@@ -1766,6 +1790,16 @@
                       "type": "number",
                       "description": "The total number of transactions on the current page.",
                       "example": 2
+                    },
+                    "startCursor": {
+                      "type": "string",
+                      "description": "Gameball transaction id of the first transaction on the current page.",
+                      "example": "1050"
+                    },
+                    "endCursor": {
+                      "type": "string",
+                      "description": "Gameball transaction id of the last transaction on the current page. Pass it as startAfter to get the next page.",
+                      "example": "1001"
                     },
                     "hasMore": { 
                       "type": "boolean",
@@ -1926,7 +1960,7 @@
             "name": "direction",
             "in": "query",
             "schema": { "type": "string" },
-            "description": "Direction of the transaction: + (Accumulation - points or rewards added to the customer), - (Deduction - points or rewards removed from the customer)."
+            "description": "Direction of the transaction: positive or + (Accumulation - points or rewards added to the customer), negative or - (Deduction - points or rewards removed from the customer). In a URL, encode + as %2B."
           },
           {
             "name": "status",
@@ -1938,7 +1972,7 @@
             "name": "startAfter",
             "in": "query",
             "schema": { "type": "integer" },
-            "description": "Specifies the page will start after which transaction id. Defaults to 0."
+            "description": "Specifies the page will start after which Gameball transaction id. Defaults to 0."
           },
           {
             "name": "limit",
@@ -1951,6 +1985,30 @@
             "in": "query",
             "schema": { "type": "string" },
             "description": "Unique identifier for the customer that you can reference across the customer's whole lifetime. Could be a database ID, random string, email or anything that uniquely identifies the customer. This is used to filter the transactions of the specified customer."
+          },
+          {
+            "name": "transactionId",
+            "in": "query",
+            "schema": { "type": "string" },
+            "description": "The transaction ID in your system (e.g., order or invoice number). Returns the matching transactions and their reversals."
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": { "type": "string", "format": "date-time" },
+            "description": "The start date of the range, in UTC. Returns transactions created on or after this date."
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": { "type": "string", "format": "date-time" },
+            "description": "The end date of the range, in UTC. Returns transactions created on or before this date. A date without a time means midnight at the start of that day."
+          },
+          {
+            "name": "sortDirection",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["asc", "desc"], "default": "desc" },
+            "description": "Sort order of the transactions: asc (oldest first) or desc (newest first)."
           }
         ],
         "responses": {
@@ -2101,6 +2159,16 @@
                       "description": "The total number of transactions on the current page.",
                       "example": 2
                     },
+                    "startCursor": {
+                      "type": "string",
+                      "description": "Gameball transaction id of the first transaction on the current page.",
+                      "example": "1050"
+                    },
+                    "endCursor": {
+                      "type": "string",
+                      "description": "Gameball transaction id of the last transaction on the current page. Pass it as startAfter to get the next page.",
+                      "example": "1001"
+                    },
                     "hasMore": { 
                       "type": "boolean",
                       "description": "Indicating whether there are additional transactions to be fetched beyond the current page.",
@@ -2123,7 +2191,7 @@
             "name": "direction",
             "in": "query",
             "schema": { "type": "string" },
-            "description": "Direction of the transaction: + (Accumulation - points or rewards added to the customer), - (Deduction - points or rewards removed from the customer)."
+            "description": "Direction of the transaction: positive or + (Accumulation - points or rewards added to the customer), negative or - (Deduction - points or rewards removed from the customer). In a URL, encode + as %2B."
           },
           {
             "name": "status",
@@ -2136,6 +2204,24 @@
             "in": "query",
             "schema": { "type": "string" },
             "description": "Unique identifier for the customer that you can reference across the customer's whole lifetime. Could be a database ID, random string, email or anything that uniquely identifies the customer. This is used to filter the transactions of the specified customer."
+          },
+          {
+            "name": "transactionId",
+            "in": "query",
+            "schema": { "type": "string" },
+            "description": "The transaction ID in your system (e.g., order or invoice number). Returns the matching transactions and their reversals."
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": { "type": "string", "format": "date-time" },
+            "description": "The start date of the range, in UTC. Returns transactions created on or after this date."
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": { "type": "string", "format": "date-time" },
+            "description": "The end date of the range, in UTC. Returns transactions created on or before this date. A date without a time means midnight at the start of that day."
           }
         ],
         "responses": {
