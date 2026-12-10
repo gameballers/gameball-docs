@@ -1607,7 +1607,7 @@
             "name": "direction",
             "in": "query",
             "schema": { "type": "string" },
-            "description": "Direction of the transaction: + (Accumulation - points or rewards added to the customer), - (Deduction - points or rewards removed from the customer)."
+            "description": "Direction of the transaction: positive or + (Accumulation - points or rewards added to the customer), negative or - (Deduction - points or rewards removed from the customer). In a URL, encode + as %2B."
           },
           {
             "name": "status",
@@ -1791,6 +1791,16 @@
                       "description": "The total number of transactions on the current page.",
                       "example": 2
                     },
+                    "startCursor": {
+                      "type": "string",
+                      "description": "Gameball transaction id of the first transaction on the current page.",
+                      "example": "1050"
+                    },
+                    "endCursor": {
+                      "type": "string",
+                      "description": "Gameball transaction id of the last transaction on the current page. Pass it as startAfter to get the next page.",
+                      "example": "1001"
+                    },
                     "hasMore": { 
                       "type": "boolean",
                       "description": "Indicating whether there are additional transactions to be fetched beyond the current page.",
@@ -1950,7 +1960,7 @@
             "name": "direction",
             "in": "query",
             "schema": { "type": "string" },
-            "description": "Direction of the transaction: + (Accumulation - points or rewards added to the customer), - (Deduction - points or rewards removed from the customer)."
+            "description": "Direction of the transaction: positive or + (Accumulation - points or rewards added to the customer), negative or - (Deduction - points or rewards removed from the customer). In a URL, encode + as %2B."
           },
           {
             "name": "status",
@@ -2149,6 +2159,16 @@
                       "description": "The total number of transactions on the current page.",
                       "example": 2
                     },
+                    "startCursor": {
+                      "type": "string",
+                      "description": "Gameball transaction id of the first transaction on the current page.",
+                      "example": "1050"
+                    },
+                    "endCursor": {
+                      "type": "string",
+                      "description": "Gameball transaction id of the last transaction on the current page. Pass it as startAfter to get the next page.",
+                      "example": "1001"
+                    },
                     "hasMore": { 
                       "type": "boolean",
                       "description": "Indicating whether there are additional transactions to be fetched beyond the current page.",
@@ -2171,7 +2191,7 @@
             "name": "direction",
             "in": "query",
             "schema": { "type": "string" },
-            "description": "Direction of the transaction: + (Accumulation - points or rewards added to the customer), - (Deduction - points or rewards removed from the customer)."
+            "description": "Direction of the transaction: positive or + (Accumulation - points or rewards added to the customer), negative or - (Deduction - points or rewards removed from the customer). In a URL, encode + as %2B."
           },
           {
             "name": "status",
