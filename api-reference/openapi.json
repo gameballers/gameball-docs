@@ -1607,7 +1607,7 @@
             "name": "direction",
             "in": "query",
             "schema": { "type": "string" },
-            "description": "Direction of the transaction: + (Accumulation - points or rewards added to the customer), - (Deduction - points or rewards removed from the customer)."
+            "description": "Direction of the transaction: positive (points or rewards added to the customer) or negative (points or rewards removed from the customer). The symbols + and - are also accepted, but + must be URL-encoded as %2B or the filter is ignored."
           },
           {
             "name": "status",
@@ -1619,13 +1619,37 @@
             "name": "startAfter",
             "in": "query",
             "schema": { "type": "integer" },
-            "description": "Specifies the page will start after which transaction id. Defaults to 0."
+            "description": "Cursor for pagination. Pass the endCursor value from the previous response to get the next page, keeping the other parameters the same. Defaults to 0."
           },
           {
             "name": "limit",
             "in": "query",
             "schema": { "type": "integer", "default": 50 },
             "description": "Specifies the number of transactions to be returned per page. Defaults to 50, with a maximum limit of 200 transactions per page."
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": { "type": "string", "format": "date-time" },
+            "description": "Returns transactions recorded in Gameball on or after this date and time, in UTC. Use ISO 8601, for example 2026-12-09T00:00:00Z. A date without a time is read as midnight."
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": { "type": "string", "format": "date-time" },
+            "description": "Returns transactions recorded in Gameball on or before this date and time, in UTC. Use ISO 8601, for example 2026-12-10T00:00:00Z. A date without a time is read as midnight, so to include a full day, set this to the following day."
+          },
+          {
+            "name": "transactionId",
+            "in": "query",
+            "schema": { "type": "string" },
+            "description": "The transaction ID in your system, such as an order or invoice number. Returns the matching transactions and any reversals of them."
+          },
+          {
+            "name": "sortDirection",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["asc", "desc"], "default": "desc" },
+            "description": "Sort order by Gameball transaction ID: asc (oldest first) or desc (newest first)."
           },
           {
             "name": "customerId",
@@ -1766,6 +1790,16 @@
                       "type": "number",
                       "description": "The total number of transactions on the current page.",
                       "example": 2
+                    },
+                    "startCursor": {
+                      "type": "string",
+                      "description": "Gameball transaction ID of the first transaction on this page.",
+                      "example": "1050"
+                    },
+                    "endCursor": {
+                      "type": "string",
+                      "description": "Gameball transaction ID of the last transaction on this page. Pass it as startAfter to get the next page.",
+                      "example": "1001"
                     },
                     "hasMore": { 
                       "type": "boolean",
@@ -1926,7 +1960,7 @@
             "name": "direction",
             "in": "query",
             "schema": { "type": "string" },
-            "description": "Direction of the transaction: + (Accumulation - points or rewards added to the customer), - (Deduction - points or rewards removed from the customer)."
+            "description": "Direction of the transaction: positive (points or rewards added to the customer) or negative (points or rewards removed from the customer). The symbols + and - are also accepted, but + must be URL-encoded as %2B or the filter is ignored."
           },
           {
             "name": "status",
@@ -1938,13 +1972,37 @@
             "name": "startAfter",
             "in": "query",
             "schema": { "type": "integer" },
-            "description": "Specifies the page will start after which transaction id. Defaults to 0."
+            "description": "Cursor for pagination. Pass the endCursor value from the previous response to get the next page, keeping the other parameters the same. Defaults to 0."
           },
           {
             "name": "limit",
             "in": "query",
             "schema": { "type": "integer", "default": 50 },
             "description": "Specifies the number of transactions to be returned per page. Defaults to 50, with a maximum limit of 200 transactions per page."
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": { "type": "string", "format": "date-time" },
+            "description": "Returns transactions recorded in Gameball on or after this date and time, in UTC. Use ISO 8601, for example 2026-12-09T00:00:00Z. A date without a time is read as midnight."
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": { "type": "string", "format": "date-time" },
+            "description": "Returns transactions recorded in Gameball on or before this date and time, in UTC. Use ISO 8601, for example 2026-12-10T00:00:00Z. A date without a time is read as midnight, so to include a full day, set this to the following day."
+          },
+          {
+            "name": "transactionId",
+            "in": "query",
+            "schema": { "type": "string" },
+            "description": "The transaction ID in your system, such as an order or invoice number. Returns the matching transactions and any reversals of them."
+          },
+          {
+            "name": "sortDirection",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["asc", "desc"], "default": "desc" },
+            "description": "Sort order by Gameball transaction ID: asc (oldest first) or desc (newest first)."
           },
           {
             "name": "customerId",
@@ -2101,6 +2159,16 @@
                       "description": "The total number of transactions on the current page.",
                       "example": 2
                     },
+                    "startCursor": {
+                      "type": "string",
+                      "description": "Gameball transaction ID of the first transaction on this page.",
+                      "example": "1050"
+                    },
+                    "endCursor": {
+                      "type": "string",
+                      "description": "Gameball transaction ID of the last transaction on this page. Pass it as startAfter to get the next page.",
+                      "example": "1001"
+                    },
                     "hasMore": { 
                       "type": "boolean",
                       "description": "Indicating whether there are additional transactions to be fetched beyond the current page.",
@@ -2123,13 +2191,31 @@
             "name": "direction",
             "in": "query",
             "schema": { "type": "string" },
-            "description": "Direction of the transaction: + (Accumulation - points or rewards added to the customer), - (Deduction - points or rewards removed from the customer)."
+            "description": "Direction of the transaction: positive (points or rewards added to the customer) or negative (points or rewards removed from the customer). The symbols + and - are also accepted, but + must be URL-encoded as %2B or the filter is ignored."
           },
           {
             "name": "status",
             "in": "query",
             "schema": { "type": "string" },
             "description": "Represents the current status of the transaction. Possible values are: Active (The transaction is fully completed, and any points or rewards have been successfully added or redeemed), Pending (Points or rewards from the transaction are pending during the return window period), Blocked (The transaction has been flagged and blocked due to suspected fraud or other security concerns), Expired (The points or rewards earned in this transaction have expired and are no longer available for redemption or use)."
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": { "type": "string", "format": "date-time" },
+            "description": "Returns transactions recorded in Gameball on or after this date and time, in UTC. Use ISO 8601, for example 2026-12-09T00:00:00Z. A date without a time is read as midnight."
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": { "type": "string", "format": "date-time" },
+            "description": "Returns transactions recorded in Gameball on or before this date and time, in UTC. Use ISO 8601, for example 2026-12-10T00:00:00Z. A date without a time is read as midnight, so to include a full day, set this to the following day."
+          },
+          {
+            "name": "transactionId",
+            "in": "query",
+            "schema": { "type": "string" },
+            "description": "The transaction ID in your system, such as an order or invoice number. Returns the matching transactions and any reversals of them."
           },
           {
             "name": "customerId",
