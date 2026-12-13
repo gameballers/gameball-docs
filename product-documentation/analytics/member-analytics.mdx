@@ -44,12 +44,12 @@ Understanding your customer base is the foundation of making informed, data-driv
   </Accordion>
 
   <Accordion title="New Members" icon="user-plus">
-    The **number of new customers who joined your program** during the selected time range.
+    The **number of new customers who signed up** during the selected time range.
 
     **Calculation:**
 
-    1. **Join date first**: Based on the customer's "join date," if available. **Fallback**: If the join date is missing, use the customer's creation date in Gameball.
-    2. **Impacted by time filters**: Only counts members who joined within the selected date range.
+    1. **Signup date**: Based on the date the customer was created in Gameball.
+    2. **Impacted by time filters**: Only counts members who signed up within the selected date range.
     3. **Affected by tag/segment filters**: Adjusts based on any applied filters.
   </Accordion>
 
@@ -58,7 +58,7 @@ Understanding your customer base is the foundation of making informed, data-driv
 
     **Calculation:**
 
-    1. **New members**: Based on "join date"; if missing, falls back to creation date in Gameball.
+    1. **New members**: Based on the date the customer was created in Gameball.
     2. **Impacted by time filters**: Reflects the selected date range.
     3. **Affected by tag/segment filters**.
 
@@ -88,11 +88,11 @@ Understanding your customer base is the foundation of making informed, data-driv
 
 <AccordionGroup>
   <Accordion title="Engagement Rate" icon="percent">
-    A **line chart** showing the **percentage of enrolled members actively engaging** with your loyalty program over time, based on the selected date range.
+    A **line chart** showing the **percentage of your customers actively engaging** with your loyalty program over time, based on the selected date range.
 
     **Calculation:**
 
-    1. Engagement Rate = (Active Members / Total Enrolled Members) x 100
+    1. Engagement Rate = (Active Members / Total Members) x 100
 
     <Frame>
       ![Engagement rate formula](/images/product-docs/analytics/engagement-rate-formula.png)
@@ -102,8 +102,8 @@ Understanding your customer base is the foundation of making informed, data-driv
        - Ordered
        - Redeemed points
        - Interacted with the widget
-       - Did an event
-    3. **Total Enrolled Members:** Counts unique customers who are currently enrolled in the program.
+       - Completed an action
+    3. **Total Members:** Counts unique customers who have signed up. Excluded customers are included; deleted and invalid customers are not.
     4. **Impacted by time filters** -- shows trends over the selected period.
     5. **Affected by tag/segment filters**.
 
@@ -121,7 +121,7 @@ Understanding your customer base is the foundation of making informed, data-driv
        - Order/transaction
        - Redeemed points
        - Interacted with the widget
-       - Did an event
+       - Completed an action
     2. **Impacted by time filters** -- shows trends over the selected period.
     3. **Affected by tag/segment filters**.
 
@@ -139,7 +139,7 @@ Understanding your customer base is the foundation of making informed, data-driv
        1. Ordered
        2. Redeemed points
        3. Interacted with the widget
-       4. Did an event
+       4. Completed an action
     2. **Impacted by time filters** -- shows trends over the selected period.
     3. **Affected by tag/segment filters**.
 
@@ -166,8 +166,8 @@ Understanding your customer base is the foundation of making informed, data-driv
     </Frame>
 
     2. A **Returning Customer** is any customer who:
-       - Placed **at least one order** in the **current period** (week or month), **and**
-       - Also placed **at least one order** in the **previous equivalent period** (the week or month immediately before).
+       - Placed **at least one order** in the **current period**, **and**
+       - Also placed **at least one order** in the **previous period** (the period immediately before).
     3. **Examples:**
        - In a **monthly view**, a returning customer is someone who ordered this month **and** last month.
        - In a **weekly view**, a returning customer is someone who ordered this week **and** last week.
@@ -183,20 +183,13 @@ Understanding your customer base is the foundation of making informed, data-driv
   </Accordion>
 
   <Accordion title="Customers Who Placed Orders" icon="bag-shopping">
-    Shows the **average number of unique customers per day** who placed at least one order, with results broken down **weekly or monthly**.
+    Shows the **number of unique customers** who placed at least one order in each period.
 
     **Calculation:**
 
-    1. **Weekly Breakdown:**
-       1. For each day of the week (Sunday to Saturday), count the **unique customers** who placed at least one order that day.
-       2. Sum these daily counts for the week.
-       3. Divide the sum by **7** to get the weekly average of daily unique ordering customers.
-    2. **Monthly Breakdown:**
-       1. For each day of the month, count the **unique customers** who placed at least one order.
-       2. Sum these daily counts for the month.
-       3. Divide the sum by the **total number of days in the month** to get the monthly average of daily unique ordering customers.
-    3. **Impacted by time filters** -- shows trends over the selected period.
-    4. **Affected by tag/segment filters**.
+    1. Counts each customer **once per period**, however many orders they placed in it.
+    2. **Impacted by time filters** -- shows trends over the selected period.
+    3. **Affected by tag/segment filters**.
 
     <Frame>
       ![Customers who placed orders chart](/images/product-docs/analytics/customers-placed-orders-chart.png)
@@ -204,14 +197,14 @@ Understanding your customer base is the foundation of making informed, data-driv
   </Accordion>
 
   <Accordion title="Retention Cohort" icon="table-cells">
-    Categorizes customers into **Non-Redeemers**, **One-Time Redeemers**, and **Frequent Redeemers** to help you understand long-term customer behavior and loyalty trends.
+    Groups customers by the month of their first order, to help you understand long-term customer behavior and loyalty trends.
 
     **Calculation:**
 
     1. **Identify cohort members:**
-       - Select **all unique customers** who placed at least one order in the **last 6 months**.
+       - Select **all unique customers** who placed at least one order in the **current month and the 6 months before it**.
     2. **Assign cohorts:**
-       - Group each customer into a **monthly cohort** based on the **month of their first purchase**.
+       - Group each customer into a **monthly cohort** based on the **month of their first order** within those 7 months.
     3. **Track retention per cohort:** For each subsequent month, calculate:
 
     <Frame>

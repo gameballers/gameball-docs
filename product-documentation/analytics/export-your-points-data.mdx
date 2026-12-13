@@ -18,7 +18,7 @@ From the left-side menu, click **Analytics** → **Points & Rewards**.
 | Control | What it does |
 |---|---|
 | **Date range** (top left) | Scopes all time-series charts and totals to that period. |
-| **Choose Tag** (top right) | Filters all data to customers who have a specific tag. |
+| **Filter by tag, segment or RFM** (top right) | Filters all data to customers in a specific tag, segment, or RFM group. |
 | **Export** | Downloads all data on this page as a CSV file. |
 
 ---
@@ -26,7 +26,7 @@ From the left-side menu, click **Analytics** → **Points & Rewards**.
 ## Liability
 
 <Note>
-Liability metrics show the **current totals** across your entire customer base and are not affected by the selected date range.
+Liability metrics show the point balances as of the **end of the selected date range** (up to yesterday), across your entire customer base.
 </Note>
 
 | Metric | Definition |
@@ -44,7 +44,7 @@ Points that were added to customer balances within the selected date range.
 | Metric | Definition |
 |---|---|
 | **Total accumulated points** | All points credited to customers in the period, regardless of source. |
-| **Points source** | A chart breaking down accumulated points by where they came from (e.g. Cashback, Achievements, Referrals, Manual, Campaigns). The chart can be viewed weekly or at other intervals. |
+| **Points source** | Points earned in each period, by source: reward campaigns, order cashback, refunds, manual additions, and migrated points. |
 
 ---
 
@@ -55,11 +55,11 @@ Points that left customer balances within the selected date range.
 | Metric | Definition |
 |---|---|
 | **Total deducted points** | All points removed from balances in the period — includes redemptions, expirations, cancellations, and manual deductions. |
-| **Deduction types** | Chart showing how points were removed, broken down by type (redeemed, expired, cancelled, manually deducted, etc.). |
-| **Redemption by reward type** | What customers redeemed their points for — coupon, cashback, free product, etc. |
-| **Expired Points by Source** | Expired points split by the source that originally issued them (e.g. Cashback, Campaigns). Helps you spot which earning sources produce the most waste. |
-| **Redeemed Points by Source** | Redeemed points split by the source that originally issued them. Helps you understand which earning sources drive the most actual spending. |
-| **Redemption rate** | The ratio of redeemed points to accumulated points, shown as a percentage. The higher this is, the more your rewards are driving real customer action. |
+| **Deduction types** | Points deducted in each period, by type: direct redemptions, discount code redemptions, expirations, cancellations, and manual deductions. |
+| **Redemption by reward type** | Points customers spent on rewards in each period, by reward type: each coupon type and direct redemption. |
+| **Expired Points by Source** | Points that expired in each period, grouped by the source they were originally earned from. Helps you spot which earning sources produce the most waste. |
+| **Redeemed Points by Source** | Points redeemed in each period, grouped by the source they were originally earned from. Helps you understand which earning sources drive the most actual spending. |
+| **Redemption rate** | Points redeemed as a percentage of points earned in the same period, capped at 100%. The higher this is, the more your rewards are driving real customer action. |
 
 ---
 
@@ -122,7 +122,7 @@ A **No branch** row captures widget redemptions, manual point adjustments, and a
 | `campaign_points` | Points earned from campaigns (challenges, engagement triggers, etc.) |
 | `referral_points` | Points earned through referral activities |
 | `level_points` | Points awarded through tier progress |
-| `redemption_rate` | Ratio of redeemed to earned points, shown as a percentage |
+| `redemption_rate` | Ratio of redeemed to earned points for that date, for example 0.35 for 35% |
 
 ---
 
