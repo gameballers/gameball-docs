@@ -6,7 +6,6 @@
 
 - [What is Gameball](https://docs.gameball.co/product-documentation/getting-started/what-is-gameball): Platform overview and key concepts
 - [Launch Checklist](https://docs.gameball.co/product-documentation/getting-started/launch-checklist): Steps to go live with your loyalty program
-- [What Is Ask Gameball?](https://docs.gameball.co/product-documentation/getting-started/what-is-ask-gameball): Chat in your dashboard that answers data questions and sets things up
 
 ## Understanding Your Customers
 
@@ -100,10 +99,20 @@
 - [Coupon Engine Overview](https://docs.gameball.co/product-documentation/coupons/introduction-to-coupon-engine): How Gameball's coupon system works
 - [Create a Coupon Manually](https://docs.gameball.co/product-documentation/coupons/creating-coupon-manually): Generate coupons directly from the dashboard
 
+## Ask Gameball
+
+- [What Is Ask Gameball?](https://docs.gameball.co/product-documentation/ask-gameball/what-is-ask-gameball): The AI chat in the dashboard that answers from your data and sets things up after you confirm
+- [What Can Ask Gameball Do?](https://docs.gameball.co/product-documentation/ask-gameball/what-can-ask-gameball-do): Every question Ask Gameball answers and everything it can set up, by area
+
+## Gameball MCP
+
+- [What Is the Gameball MCP?](https://docs.gameball.co/product-documentation/gameball-mcp/what-is-the-gameball-mcp): Let AI apps like Claude, ChatGPT and Cursor manage your program, with permissions you approve
+- [Connect an AI Agent to the Gameball MCP](https://docs.gameball.co/product-documentation/gameball-mcp/connect-ai-agent-gameball-mcp): Connect at https://mcp.gameball.co/v1.0/mcp (v1.0 only) and sign in with your Gameball account
+- [What Can You Do With the Gameball MCP?](https://docs.gameball.co/product-documentation/gameball-mcp/what-can-the-gameball-mcp-do): What an AI app can view, manage and change in each area of your program
+
 ## Admin Settings
 
 - [Get API Keys](https://docs.gameball.co/product-documentation/admin-settings/get-api-keys): Find your API and secret keys
-- [Connect an AI Agent to the Gameball MCP](https://docs.gameball.co/product-documentation/admin-settings/connect-ai-agent-gameball-mcp): Manage your account from an AI agent with Read and Write permissions
 - [Manage Events](https://docs.gameball.co/product-documentation/admin-settings/create-and-send-events): Define and send custom events to Gameball
 - [Customer Attributes Settings](https://docs.gameball.co/product-documentation/admin-settings/manage-customer-attributes): Add custom fields to customer profiles
 - [Currency Settings](https://docs.gameball.co/product-documentation/admin-settings/configure-currency-settings): Set your store's currency for points calculations

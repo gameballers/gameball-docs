@@ -1,0 +1,180 @@
+---
+title: "What Is Ask Gameball?"
+description: "Learn how Ask Gameball, the AI chat in your dashboard, answers questions from your program data and sets up your program after you confirm."
+---
+
+| Platform | Plan |
+|---|---|
+| Shopify | All Plans |
+| Salla | All Plans |
+| Non-platform Clients | All Plans |
+
+<Note>
+Ask Gameball is in **Beta** and is free for a limited time.
+</Note>
+
+**Ask Gameball** is the AI chat in your Gameball dashboard. Ask a question about your program in plain words, like "Why did redemption drop last week?", and get an answer from your own program data, with tables and charts. Then describe what you want, and Ask Gameball prepares it for you to confirm. It works in English and Arabic.
+
+---
+
+## Open Ask Gameball
+
+<Steps>
+  <Step title="Click Ask Gameball">
+    In the dashboard sidebar, click **Ask Gameball** (marked **Beta**). The chat opens with suggested questions to start from.
+
+    <Frame>
+    ![Ask Gameball home with suggestions to ask about orders, segments, tiers or campaigns](/images/product-docs/product-releases/CL26.12.05/P-SI-42-ask-gameball-home.png)
+    </Frame>
+  </Step>
+  <Step title="Ask or describe what you want">
+    Type a question, like "How many points did we issue last month by tier?", or a request, like "Create a segment of customers who haven't ordered in 60 days."
+  </Step>
+  <Step title="Review and confirm">
+    Answers come with tables and charts. Anything that would change your program comes as a proposal card, and nothing changes until you confirm it.
+  </Step>
+</Steps>
+
+For the full list of what you can ask and set up, see [What Can Ask Gameball Do?](/product-documentation/ask-gameball/what-can-ask-gameball-do)
+
+---
+
+## How Ask Gameball Answers
+
+### Answers From Your Own Data
+
+Ask Gameball reads your program data through Gameball's vetted metric definitions, so figures like points issued, redemptions, revenue and customers mean the same thing as in your reports. Every figure in an answer comes from data it fetched in that answer. If a figure can't be traced to the data, Ask Gameball replaces it with "(I could not verify this figure)" instead of guessing.
+
+- **Periods:** say the period you mean, like "last month" or "Q3". If you don't, Ask Gameball asks or uses the last full calendar month.
+- **Your settings:** answers use your account's timezone, currency and language.
+- **Fresh data:** results older than one hour are marked with the time they were fetched. Ask again for current numbers.
+
+### Tables and Charts
+
+<Frame>
+![Ask Gameball answer with a chart and the option to open the data behind it](/images/product-docs/product-releases/CL26.12.05/P-SI-42-ask-gameball-chart-answer.png)
+</Frame>
+
+- A result with two or more rows shows as a table (up to 50 rows).
+- Trends over time show as a line chart and breakdowns, like by tier or country, as a bar chart, even when you don't ask for one. An answer carries up to three charts.
+- Open the data behind any chart, download the chart as **SVG** or **PNG**, or download the data as **CSV**.
+- Tables and charts keep their data for 30 days. After that the card shows "This data has expired. Ask again to refresh."
+
+### Customer Details Stay in Cards
+
+Ask Gameball never lists customers' names, emails or phone numbers in the chat text. Customer details show in a table or a customer card instead.
+
+### Answers From the Gameball Docs
+
+Ask how a feature works or how to set something up, and Ask Gameball answers from the Gameball documentation with a link to the page it used.
+
+---
+
+## Review Before Anything Changes
+
+<Steps>
+  <Step title="Describe the change">
+    For example: "Create a reward campaign that gives 50 points for every review."
+  </Step>
+  <Step title="Review the proposal card">
+    Ask Gameball shows a proposal card with exactly what it will save, and says if it chose anything you didn't ask for, like a default name. Ask for changes in the chat, and it updates the proposal.
+
+    <Frame>
+    ![Proposal card for a new segment shown in the chat before it is saved](/images/product-docs/product-releases/CL26.12.05/P-SI-43-segment-proposal-card.png)
+    </Frame>
+  </Step>
+  <Step title="Confirm or cancel">
+    Confirm to save it, or cancel and nothing changes. A proposal you don't answer expires after **15 minutes**, and nothing changes.
+  </Step>
+</Steps>
+
+After you confirm, Ask Gameball tells you what happened:
+
+| Result | What it means |
+|---|---|
+| Saved | The change was made. New campaigns, segments and other items stay off until you turn them on. |
+| Failed | Nothing was changed. You can ask it to try again. |
+| Not allowed | Your dashboard role doesn't allow this change. An account admin can make it or change your permissions. |
+| Couldn't tell | The service didn't answer in time. Check the item in the dashboard before you try again. |
+
+### Requests With Several Saves
+
+When a request needs several separate saves, like a segment, a campaign and its email, Ask Gameball shows a checklist (up to 10 steps) and one proposal at a time. It tells you the progress as you go, for example "2 of 4 saved. Next: the email."
+
+### Nothing Goes Live Without You
+
+Everything Ask Gameball creates starts **off**. It turns something on, launches it or pauses it only when you ask in so many words, like "launch it" or "pause the program". Launching a communication campaign sends real messages to your customers.
+
+---
+
+## Conversations
+
+- **New chat:** start a new conversation anytime. Each one is named from your first message, and you can rename it.
+- **History:** reopen earlier conversations and continue where you left off.
+- **Delete:** delete a conversation you no longer need. It is removed for good after 30 days.
+- **Stop:** stop an answer while it is being written.
+- **Continue:** a long request can reach the limit of one answer. Ask Gameball then answers with what it has, says what it didn't get to, and you can press **Continue** to pick up from there.
+- **Suggestions:** after each answer, Ask Gameball suggests up to three next questions you can tap.
+- **Feedback:** rate any answer with a thumbs up or down and add a comment.
+
+---
+
+## What Ask Gameball Remembers
+
+- **About you:** Ask Gameball can remember up to 15 things you ask it to, like your name, your role, your language or a preference such as "always show amounts in SAR". It uses them in every conversation. Delete any of them from your memory settings.
+- **In a conversation:** it keeps up to 10 key facts you state, like decisions and constraints ("only Gold customers"), so long conversations stay on track. You can delete a fact to let it remember a new one.
+
+---
+
+## Important Notes
+
+<Note>
+**Usage Limits**: Every client gets very high limits, counted per 5 hours, day, week and month. They count actions, not chatting. If you reach one, you see "You have reached your usage limit for now. Please try again later." and a **Contact Sales** button.
+</Note>
+
+<Note>
+**Your Role Applies**: Ask Gameball can only do what your dashboard role allows. If your role can't make a change, it tells you and nothing changes.
+</Note>
+
+<Note>
+**Plan**: If your plan doesn't include Ask Gameball, the sidebar button shows an upgrade option instead of opening the chat.
+</Note>
+
+<Warning>
+**Loyalty Program Only**: Ask Gameball helps with your loyalty program: setting it up, its data and advice on improving it. It declines other requests and never shares how it is set up. Secrets you paste, like API keys, are masked before they are stored.
+</Warning>
+
+---
+
+## Common Questions
+
+<AccordionGroup>
+  <Accordion title="Does Ask Gameball change anything without asking me?">
+    No. Every change is a proposal card, and nothing changes until you confirm it. What it creates stays off until you ask to turn it on.
+  </Accordion>
+  <Accordion title="Which languages does Ask Gameball speak?">
+    English and Arabic. It starts in your dashboard language and follows the language you write in.
+  </Accordion>
+  <Accordion title="Where do the numbers come from?">
+    From your own program data, using Gameball's metric definitions. A figure it can't trace back to the data is replaced with "(I could not verify this figure)".
+  </Accordion>
+  <Accordion title="What happens if a request takes too long?">
+    Ask Gameball answers with what it has and you can press **Continue**. If a single question is too heavy, it asks you to narrow it, for example to a shorter period.
+  </Accordion>
+  <Accordion title="Can I use my own AI agent instead?">
+    Yes. Connect an AI app, like Claude or ChatGPT, to the Gameball MCP. [Learn more](/product-documentation/gameball-mcp/what-is-the-gameball-mcp)
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Related Articles
+
+<CardGroup cols={2}>
+  <Card title="What Can Ask Gameball Do?" icon="list-check" href="/product-documentation/ask-gameball/what-can-ask-gameball-do">
+    Every question you can ask and everything it can set up.
+  </Card>
+  <Card title="What Is the Gameball MCP?" icon="robot" href="/product-documentation/gameball-mcp/what-is-the-gameball-mcp">
+    Manage your account from your own AI app.
+  </Card>
+</CardGroup>
