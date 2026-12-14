@@ -51,7 +51,6 @@
                 "pages": [
                   "product-documentation/getting-started/what-is-gameball",
                   "product-documentation/getting-started/launch-checklist",
-          "product-documentation/getting-started/what-is-ask-gameball",
                   {
                     "group": "FAQs",
                     "pages": [
@@ -59,6 +58,21 @@
                       "product-documentation/getting-started/faqs/gameball-plans-and-subscriptions"
                     ]
                   }
+                ]
+              },
+              {
+                "group": "Ask Gameball",
+                "pages": [
+                  "product-documentation/ask-gameball/what-is-ask-gameball",
+                  "product-documentation/ask-gameball/what-can-ask-gameball-do"
+                ]
+              },
+              {
+                "group": "Gameball MCP",
+                "pages": [
+                  "product-documentation/gameball-mcp/what-is-the-gameball-mcp",
+                  "product-documentation/gameball-mcp/connect-ai-agent-gameball-mcp",
+                  "product-documentation/gameball-mcp/what-can-the-gameball-mcp-do"
                 ]
               },
               {
@@ -358,7 +372,6 @@
                 "group": "Admin Settings",
                 "pages": [
                   "product-documentation/admin-settings/get-api-keys",
-                  "product-documentation/admin-settings/connect-ai-agent-gameball-mcp",
                   "product-documentation/admin-settings/create-and-send-events",
                   "product-documentation/admin-settings/events-log",
                   "product-documentation/admin-settings/manage-customer-attributes",
@@ -1512,6 +1525,16 @@
     }
   },
   "redirects": [
+    {
+      "source": "/product-documentation/getting-started/what-is-ask-gameball",
+      "destination": "/product-documentation/ask-gameball/what-is-ask-gameball",
+      "permanent": true
+    },
+    {
+      "source": "/product-documentation/admin-settings/connect-ai-agent-gameball-mcp",
+      "destination": "/product-documentation/gameball-mcp/connect-ai-agent-gameball-mcp",
+      "permanent": true
+    },
     {
       "source": "/product-documentation/analytics/referral-analytics",
       "destination": "/product-documentation/analytics/track-your-referral-performance",

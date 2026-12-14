@@ -1,0 +1,138 @@
+---
+title: "What Is the Gameball MCP?"
+description: "Learn how the Gameball MCP lets AI apps like Claude, ChatGPT and Cursor manage your loyalty program, with the permissions you approve."
+---
+
+| Platform | Plan |
+|---|---|
+| Shopify | All Plans |
+| Salla | All Plans |
+| Non-platform Clients | All Plans |
+
+**The Gameball MCP** is Gameball's server for the Model Context Protocol (MCP), the open standard AI apps use to work with other software. Connect an AI app like Claude, ChatGPT, Cursor or Claude Code, sign in with your Gameball account, and manage your loyalty program in plain language: ask about your data, look up customers, and create campaigns, segments, automations, tiers and more.
+
+---
+
+## The New Gameball MCP
+
+The Gameball MCP has a new address and a new way to connect:
+
+| | New Gameball MCP |
+|---|---|
+| **Address** | `https://mcp.gameball.co/v1.0/mcp` |
+| **How you connect** | Add the address to your AI app and sign in with your Gameball account. No token to copy. |
+| **Permissions** | You tick what the app can read and change on a Gameball consent page. |
+| **What it covers** | Analytics, customers, campaigns, automations, segments, tiers, cashback, redemption, notifications and account setup. |
+
+<Warning>
+**Use `/v1.0` exactly**: The path must be `/v1.0/mcp`. `/v1/mcp`, `/v1`, or the address without a path won't connect.
+</Warning>
+
+If you connected an earlier version of the Gameball MCP, remove it from your AI app and add the new address. Tokens you created yourself in the dashboard don't work with the new MCP: your AI app gets its own access when you sign in.
+
+To connect, see [How Do I Connect an AI Agent to the Gameball MCP?](/product-documentation/gameball-mcp/connect-ai-agent-gameball-mcp)
+
+---
+
+## What Your AI App Can Do
+
+| Area | What the app can do |
+|---|---|
+| **Data** | Answer questions about your program from Gameball's metric definitions: points, orders, revenue, customers, tiers, campaigns and more, grouped by time or dimension. Read-only. |
+| **Customers** | Find customers, read their activity, explain how an order earned its points, add or deduct points or money's-worth, tag customers, edit profiles, and run bulk points or tag updates from a CSV. |
+| **Reward campaigns** | Create and edit campaigns from Gameball's templates, from events and streaks to missions, birthdays, social, instant rewards, points multipliers and games. |
+| **Communication campaigns** | Create email, SMS, push, web and WhatsApp campaigns, set the audience and content, and schedule them. |
+| **Automations** | Build customer journeys from a trigger and steps, set who can enter, exit rules and goals, and read results. |
+| **Segments** | Build segments from customer attributes, orders and events. |
+| **VIP tiers** | Configure the tier program and each tier's threshold, rewards, earning rate and benefits. |
+| **Cashback** | Set how purchases earn points, exclusions and custom rules. |
+| **Redemption** | Create and edit the ways customers spend points, their coupon rules and widget groups. |
+| **Notifications** | Turn transactional messages on or off and reword them per language. |
+| **Program** | Check whether your program is live, and launch or pause it. |
+| **Account setup** | Manage events, customer attributes, tags, merchants, branches, business details and images. |
+| **Docs** | Search and read the Gameball documentation to answer how-to questions. |
+
+See more in [What Can You Do With the Gameball MCP?](/product-documentation/gameball-mcp/what-can-the-gameball-mcp-do)
+
+---
+
+## Permissions You Approve
+
+When your AI app connects, Gameball shows you a consent page with one checkbox per permission. Untick anything the app shouldn't have. The app only sees the tools your permissions allow, and Gameball checks the permissions again on every call.
+
+| Permission | Read lets the app | Write lets the app |
+|---|---|---|
+| **Program** | See your program settings | Change program settings, and launch or pause the program |
+| **Widget** | See widget settings | Change widget settings |
+| **Reward campaigns** | See reward campaigns | Create, edit, turn on or off and delete them |
+| **Communication campaigns** | See communication campaigns | Create, edit, launch, pause and delete them |
+| **Automation campaigns** | See automations and their results | Create, edit, turn on or off and delete them |
+| **VIP tiers** | See tiers and tier settings | Change them |
+| **Referrals** | See referral settings | Change them |
+| **Earning rules** | See how purchases earn points | Change earning rates, exclusions and custom rules |
+| **Redemption** | See redemption options and groups | Create, edit, turn on or off and delete them |
+| **Customers** | Find customers and read their activity | Adjust points, tag customers, edit profiles and run bulk updates |
+| **Segments** | See segments | Create, edit, turn on or off and delete them |
+| **Analytics** | Read your program data | (Read only) |
+
+The app acts with your dashboard account, so it can never do more than your own role allows.
+
+---
+
+## Built-In Safety
+
+- **Starts off:** everything an AI app creates starts **inactive**. Editing never turns anything on or off. The app is told to launch, activate or pause something only when you ask in so many words.
+- **Real effects are called out:** launching a communication campaign sends real messages to customers, a gift card redemption option costs you its face value each time it is redeemed, and points adjustments change balances right away.
+- **Deletes only when asked:** deletes and bulk points updates can't be undone, and the app is told to use them only when you clearly ask. Before a bulk update it should show you the row count and a sample.
+- **Strict inputs:** a value of the wrong type is rejected instead of guessed.
+- **Your data only:** every call is bound to your Gameball account, and the app never sees your personal access token itself.
+
+Your AI app may also ask you to approve each change before it runs, depending on its own settings.
+
+---
+
+## Important Notes
+
+<Note>
+**Personal Access Tokens**: Connecting creates a personal access token named after the app, like "Claude (MCP)". You can see and revoke it under **Settings → Personal Access Tokens**.
+</Note>
+
+<Note>
+**Staying Signed In**: The app's access renews itself every day while you use it. If you don't use the app for 30 days, sign in again.
+</Note>
+
+<Note>
+**Dashboard-Only Settings**: A few settings stay in the dashboard, like coupon types in automations other than fixed, percentage and free shipping, image-choice survey questions, and emails designed in the dashboard's email editor.
+</Note>
+
+---
+
+## Common Questions
+
+<AccordionGroup>
+  <Accordion title="Which AI apps work with the Gameball MCP?">
+    Any app that supports remote MCP servers with sign-in, including Claude, ChatGPT, Cursor and Claude Code.
+  </Accordion>
+  <Accordion title="Is the Gameball MCP the same as Ask Gameball?">
+    Ask Gameball is the chat inside your dashboard, and it uses the same Gameball tools. The MCP brings those tools to your own AI app. [Learn about Ask Gameball](/product-documentation/ask-gameball/what-is-ask-gameball)
+  </Accordion>
+  <Accordion title="Can I use my API key or a token I created?">
+    No. The Gameball MCP only accepts access it gives your app when you sign in. Your API Key, Secret Key and tokens you create yourself are for the Gameball API.
+  </Accordion>
+  <Accordion title="How do I stop an app's access?">
+    Revoke the app's token, named like "Claude (MCP)", under **Settings → Personal Access Tokens**. The app's next call fails.
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Related Articles
+
+<CardGroup cols={2}>
+  <Card title="Connect an AI Agent" icon="plug" href="/product-documentation/gameball-mcp/connect-ai-agent-gameball-mcp">
+    Add the Gameball MCP to Claude, ChatGPT, Cursor or Claude Code.
+  </Card>
+  <Card title="What Can You Do With the Gameball MCP?" icon="list-check" href="/product-documentation/gameball-mcp/what-can-the-gameball-mcp-do">
+    What your AI app can view and change, area by area.
+  </Card>
+</CardGroup>

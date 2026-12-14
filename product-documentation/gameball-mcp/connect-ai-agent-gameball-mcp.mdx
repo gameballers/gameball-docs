@@ -1,0 +1,161 @@
+---
+title: "How Do I Connect an AI Agent to the Gameball MCP?"
+description: "Connect Claude, ChatGPT, Cursor or Claude Code to the Gameball MCP at mcp.gameball.co/v1.0/mcp and approve what the app can do."
+---
+
+| Platform | Plan |
+|---|---|
+| Shopify | All Plans |
+| Salla | All Plans |
+| Non-platform Clients | All Plans |
+
+**The Gameball MCP** connects your AI app to your Gameball account. You add one address to the app, sign in with your Gameball account, and choose what the app can read and change. There is no token to create or copy.
+
+---
+
+## The Gameball MCP Address
+
+```text
+https://mcp.gameball.co/v1.0/mcp
+```
+
+<Warning>
+**The path must be `/v1.0/mcp` exactly**: `/v1/mcp` won't work, and neither will `/v1`, `/mcp` or the address without a path. Copy the address above as it is.
+</Warning>
+
+---
+
+## Connect Your AI App
+
+<Steps>
+  <Step title="Add the Gameball MCP to your app">
+    Add a custom or remote MCP server in your AI app with the address `https://mcp.gameball.co/v1.0/mcp`. See the steps for your app below.
+  </Step>
+  <Step title="Sign in to Gameball">
+    The app opens Gameball in your browser. Log in to your dashboard if you aren't already.
+  </Step>
+  <Step title="Choose the permissions">
+    The consent page shows **"your email" is authorizing "app name"**, the app's address, and one checkbox for each permission the app asked for. All are ticked by default. Untick anything the app shouldn't do.
+  </Step>
+  <Step title="Confirm">
+    Click **Confirm** to connect, or **Deny** to cancel. Your app says it's connected and can now use the Gameball tools your permissions allow.
+  </Step>
+</Steps>
+
+<Warning>
+**Unverified apps**: If the consent page says "Gameball hasn't verified (the app's address) yet. Only continue if you trust this app.", continue only if you added the app yourself and trust it.
+</Warning>
+
+For what each permission allows, see [Permissions You Approve](/product-documentation/gameball-mcp/what-is-the-gameball-mcp#permissions-you-approve).
+
+---
+
+## Steps for Each App
+
+<Tabs>
+  <Tab title="Claude">
+    1. In Claude, open **Settings → Connectors** and click **Add custom connector**.
+    2. Name it **Gameball** and paste `https://mcp.gameball.co/v1.0/mcp` as the URL.
+    3. Click **Add**, then **Connect**, and sign in to Gameball.
+    4. In a chat, ask "List my Gameball tools" to check the connection.
+
+    On Team and Enterprise plans, an owner may need to add the connector for your organization first.
+  </Tab>
+  <Tab title="ChatGPT">
+    1. In ChatGPT settings, add a custom connector (app) for a remote MCP server. Depending on your plan, you may need to turn on developer mode first.
+    2. Paste `https://mcp.gameball.co/v1.0/mcp` as the server URL and choose OAuth as the authentication.
+    3. Create the connector and sign in to Gameball when asked.
+  </Tab>
+  <Tab title="Cursor">
+    1. Open **Cursor Settings → MCP** and add a new MCP server, or edit `mcp.json`:
+
+    ```json
+    {
+      "mcpServers": {
+        "gameball": {
+          "url": "https://mcp.gameball.co/v1.0/mcp"
+        }
+      }
+    }
+    ```
+
+    2. Click the server's sign-in or connect button and sign in to Gameball.
+  </Tab>
+  <Tab title="Claude Code">
+    1. Add the server:
+
+    ```bash
+    claude mcp add --transport http gameball https://mcp.gameball.co/v1.0/mcp
+    ```
+
+    2. Run `/mcp`, pick **gameball** and choose **Authenticate**.
+    3. Sign in to Gameball in the browser that opens and confirm the permissions.
+  </Tab>
+  <Tab title="Other apps">
+    Any app that supports remote MCP servers over HTTP with OAuth sign-in can connect. Add a remote MCP server with the address `https://mcp.gameball.co/v1.0/mcp`. The app registers itself and opens the Gameball sign-in, so you don't need a client ID or secret.
+  </Tab>
+</Tabs>
+
+---
+
+## Manage a Connected App
+
+- **See connected apps:** each app you approve gets a personal access token named after it, like "Claude (MCP)". Find them under **Settings → Personal Access Tokens**.
+- **Revoke access:** revoke or delete the app's token there. The app's next call fails, and it can't renew its access.
+- **Change permissions:** remove the Gameball MCP from your app, add it again, and tick the permissions you want this time.
+- **Staying signed in:** the app's access renews itself every day while you use it. If you don't use the app for 30 days, it asks you to sign in again.
+
+---
+
+## Moving From the Earlier Gameball MCP
+
+If you connected an earlier version of the Gameball MCP:
+
+1. Remove the old Gameball server from your AI app.
+2. Add the new address `https://mcp.gameball.co/v1.0/mcp` and sign in as above.
+
+Tokens you created yourself in the dashboard don't work with the new MCP. Your app gets its own access when you sign in.
+
+---
+
+## Important Notes
+
+<Warning>
+**Write Permissions Change Your Account**: An app with Write permissions can change your program. Give each app only the permissions it needs. Everything it creates starts off, and launching a communication campaign sends real messages to your customers.
+</Warning>
+
+<Note>
+**Your Role Applies**: The app acts with your dashboard account, so it can't do more than your own role allows.
+</Note>
+
+---
+
+## Common Questions
+
+<AccordionGroup>
+  <Accordion title="Why does my app say it can't connect?">
+    Check the address. It must be `https://mcp.gameball.co/v1.0/mcp`, with `/v1.0`, not `/v1`.
+  </Accordion>
+  <Accordion title="My app doesn't see a tool I need. Why?">
+    The app only sees the tools your permissions allow. Reconnect and tick the permission for that area. Some apps also keep tools grouped by area: ask the app to list the Gameball toolsets and turn on the one it needs.
+  </Accordion>
+  <Accordion title="Can I connect with my API key or a token I created?">
+    No. The Gameball MCP only accepts access it gives your app when you sign in.
+  </Accordion>
+  <Accordion title="Is there a chat inside the dashboard instead?">
+    Yes. [Ask Gameball](/product-documentation/ask-gameball/what-is-ask-gameball) is the chat in your dashboard. It answers questions and sets things up after you confirm.
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Related Articles
+
+<CardGroup cols={2}>
+  <Card title="What Is the Gameball MCP?" icon="robot" href="/product-documentation/gameball-mcp/what-is-the-gameball-mcp">
+    What the MCP does, permissions and safety.
+  </Card>
+  <Card title="What Can You Do With the Gameball MCP?" icon="list-check" href="/product-documentation/gameball-mcp/what-can-the-gameball-mcp-do">
+    What your AI app can view and change, area by area.
+  </Card>
+</CardGroup>
