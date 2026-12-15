@@ -43,6 +43,7 @@
 - [Point Multiplier Campaign](https://docs.gameball.co/product-documentation/rewards-campaigns/start-from-scratch/create-point-multiplier-reward-campaign): Boost earning rate for a period or segment
 - [Launch a Game as an App Popup](https://docs.gameball.co/product-documentation/rewards-campaigns/launch-game-campaign-app-popup): Open a game campaign inside your mobile app when the app opens or a custom event happens
 - [Gamification Campaigns](https://docs.gameball.co/product-documentation/rewards-campaigns/templates/engagement-gamification/spin-the-wheel): Spin the Wheel, Scratch & Win, Missions, Stamps, and other game-based campaigns
+- [TikTok Campaign](https://docs.gameball.co/product-documentation/rewards-campaigns/templates/social-sharing-reviews/tiktok-campaign): Reward TikTok videos, with automatic rewards or manual review in a Submissions tab
 - [Purchase Incentive Campaigns](https://docs.gameball.co/product-documentation/rewards-campaigns/templates/purchase-order-incentives/first-order): First order, repeat order, spend threshold, and collection-based purchase campaigns
 
 ## Communication Campaigns
