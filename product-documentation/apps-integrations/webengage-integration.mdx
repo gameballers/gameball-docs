@@ -1,0 +1,302 @@
+---
+title: "How Do I Integrate WebEngage with Gameball?"
+description: "Connect WebEngage to Gameball to segment users, personalize messages, and trigger journeys with loyalty data."
+---
+
+**Gameball's WebEngage integration** syncs customer profiles and loyalty events from Gameball to [WebEngage](https://webengage.com/), a customer engagement platform. Once connected, you can use points, tiers, coupons, and orders in your WebEngage segments, campaigns, and journeys.
+
+---
+
+## Why Integrate WebEngage with Gameball?
+
+- **Segment users** by loyalty attributes such as tier, points balance, and next points expiry date.
+- **Personalize messages** with each customer's points, tier, referral link, or latest coupon.
+- **Trigger journeys** from loyalty events such as a coupon being created, a reward campaign being achieved, or points being redeemed.
+
+---
+
+## Before You Start
+
+<Warning>
+**Choose your User ID source carefully.** During setup, you choose whether customers are identified in WebEngage by **Customer ID** or **mobile number**. Do not change this after setup. Changing it breaks the link between existing Gameball and WebEngage profiles.
+</Warning>
+
+<Warning>
+**Data types are permanent.** WebEngage locks an attribute's data type the first time it receives the attribute, and the type can never be changed. Test on a separate WebEngage account before you go live.
+</Warning>
+
+Also check that your WebEngage account has room for Gameball's attributes. WebEngage allows 25 custom attributes per data type per account, and Gameball uses 15 text, 15 number, and 3 date attributes. If you need the room for your own attributes, you can switch off any Gameball attribute.
+
+---
+
+## How to Configure WebEngage on Gameball
+
+<Steps>
+<Step title="Copy Your WebEngage Credentials">
+In your WebEngage dashboard, go to **Data Platform > Integrations > REST API**. Copy your **License Code** and **REST API Key**.
+
+{/* IMAGE PLACEHOLDER: WebEngage dashboard, Data Platform > Integrations > REST API, showing the License Code and REST API Key with values masked */}
+
+<Note>
+In WebEngage, API keys belong to individual account admins. The admin whose key you use needs the **Account Management** and **Update Data** permissions.
+</Note>
+</Step>
+
+<Step title="Open WebEngage in the App Store">
+In your Gameball dashboard, go to the **App Store** and select **WebEngage**.
+
+{/* IMAGE PLACEHOLDER: Gameball App Store with the WebEngage app highlighted */}
+</Step>
+
+<Step title="Enter Your Credentials">
+Paste the **License Code** and **REST API Key** you copied from WebEngage.
+
+{/* IMAGE PLACEHOLDER: Gameball WebEngage setup screen showing the License Code and REST API Key fields */}
+</Step>
+
+<Step title="Select Your Data Region">
+Select the region that hosts your WebEngage account. The address of your WebEngage dashboard tells you which one it is:
+
+| WebEngage Dashboard Address | Data Region |
+|---|---|
+| `dashboard.webengage.com` | Global |
+| `dashboard.in.webengage.com` | India |
+| `dashboard.ksa.webengage.com` | KSA |
+| `dashboard.eug.webengage.com` | EU |
+
+{/* IMAGE PLACEHOLDER: Gameball WebEngage setup screen showing the data region options */}
+</Step>
+
+<Step title="Choose Your User ID Source">
+Choose how Gameball identifies customers in WebEngage. Pick the value you already use as the user ID in WebEngage, so that loyalty data is added to your existing profiles.
+
+- **Customer ID**: uses the customer's ID in Gameball.
+- **Mobile number**: uses the customer's mobile number. Customers without a valid mobile number are skipped.
+
+{/* IMAGE PLACEHOLDER: Gameball WebEngage setup screen showing the User ID source options */}
+</Step>
+
+<Step title="Check the Connection">
+Complete the setup, then place a test order. Open that user's profile in WebEngage and confirm that the loyalty data appears.
+
+{/* IMAGE PLACEHOLDER: WebEngage user profile showing Gameball attributes and events */}
+</Step>
+</Steps>
+
+---
+
+## Customer Attributes Sent to WebEngage
+
+WebEngage shows the raw attribute names, so use the names in the **WebEngage Attribute** column when you build segments and campaigns. Empty values are not sent.
+
+<AccordionGroup>
+<Accordion title="System Attributes" icon="user">
+| WebEngage Attribute | Details |
+|---|---|
+| `userId` | Customer ID or mobile number, based on your User ID source. Maximum 100 characters. Cannot change once set. |
+| `firstName` | Text |
+| `lastName` | Text |
+| `email` | Sent only if it is a valid email address |
+| `phone` | Sent only if it is a valid international (E.164) number |
+| `birthDate` | Date |
+| `gender` | Sent only if it is `male`, `female`, or `other` |
+</Accordion>
+
+<Accordion title="Text Attributes" icon="font">
+| Gameball Attribute | WebEngage Attribute |
+|---|---|
+| Account State | `gb_state` |
+| Country | `gb_country` |
+| City | `gb_city` |
+| Tier Name | `gb_level_name` |
+| Tier ID | `gb_level_id` |
+| Referral Code | `gb_referral_code` |
+| Referral Link | `gb_referral_link` |
+| Starting Store | `gb_starting_store` |
+| Connecting Store | `gb_connecting_store` |
+| Store of First Transaction | `gb_first_trasnction_store` |
+| Latest Created Coupon | `gb_latest_created_coupon` |
+| Latest Used Coupon | `gb_latest_used_coupon` |
+| Currency | `gb_currency` |
+| Workspace Name | `gb_workspace` |
+| Source | `source` (always `Gameball`) |
+
+<Info>
+`gb_first_trasnction_store` is spelled this way in WebEngage. Use the exact name shown.
+</Info>
+</Accordion>
+
+<Accordion title="Number Attributes" icon="hashtag">
+| Gameball Attribute | WebEngage Attribute |
+|---|---|
+| Wallet Points | `gb_wallet_points` |
+| Pending Points | `gb_pending_points` |
+| Active Points | `gb_active_points` |
+| Tier Progress | `gb_level_progress` |
+| Completed Reward Campaigns | `gb_completed_challenges` |
+| Earned Points | `gb_total_earned_points` |
+| Redeemed Points | `gb_total_redeemed_points` |
+| Expired Points | `gb_total_expiry_points` |
+| Total Net Amount of Transactions | `gb_total_net_amount` |
+| Transactions Amount in the Last Rolling Year | `gb_transactions_amount_in_the_last_rolling_year` |
+| Next Expiring Points Amount | `gb_next_expiring_points_amount` |
+| Next Expiring Points Value | `gb_next_expiring_points_value` |
+| Average Basket Size | `gb_average_basket_size` |
+| Unit per Transaction | `gb_unit_per_transaction` |
+| Last Order Awarded Points | `gb_last_order_awarded_points` |
+</Accordion>
+
+<Accordion title="Date and List Attributes" icon="calendar">
+| Gameball Attribute | WebEngage Attribute | Type |
+|---|---|---|
+| Join Date | `gb_join_date` | Date |
+| First Captured Order Date | `gb_first_order_date` | Date |
+| Next Expiring Points Date | `gb_next_expiring_points_date` | Date |
+| Tags and Segments | `gb_tags_and_segments` | List |
+</Accordion>
+</AccordionGroup>
+
+---
+
+## Events Sent to WebEngage
+
+Gameball sends eight events. Event and field names appear in WebEngage exactly as shown here.
+
+<AccordionGroup>
+<Accordion title="Order Placed" icon="cart-shopping">
+| Type | Fields |
+|---|---|
+| **Text** | `Order ID`, `Channel`, `Merchant ID`, `Merchant Name`, `Branch ID`, `Branch Name`, `Country`, `Currency`, `Gameball Workspace` |
+| **Number** | `Total paid`, `Total price`, `Total shipping`, `Total tax`, `Total discount`, `Redeemed amount`, `Rewarded points`, `Equivalent points value` |
+| **Date** | `Order date` |
+| **List** | `Discount codes` |
+
+If the order has a reward breakdown, the event also includes `Total Base Points`, `Total Campaign Impact Points`, `Multiplier Campaign IDs`, and `Multiplier Campaign Names`. Without a breakdown, these fields are left out rather than sent as zero.
+
+Extra attributes sent with the order are included.
+</Accordion>
+
+<Accordion title="Item Purchased" icon="box">
+Sent once for each line item in an order.
+
+| Type | Fields |
+|---|---|
+| **Text** | `Order ID`, `Product Title`, `Vendor Name`, `Product ID`, `SKU`, `Currency` (defaults to USD), `Country`, `Gameball Workspace` |
+| **Number** | `Product Price`, `Weight`, `Quantity` |
+| **List** | `Collections`, `Tags`, `Categories` |
+
+If the line item has a reward breakdown, the event also includes `Base Points`, `Campaign Impact Points`, `Campaign ID`, `Campaign Name`, and `Rule Name`.
+
+Extra attributes sent with the line item are included.
+</Accordion>
+
+<Accordion title="Coupon Created" icon="ticket">
+| Type | Fields |
+|---|---|
+| **Text** | `Coupon code`, `Type`, `Coupon name`, `Country`, `Currency`, `Gameball Workspace` |
+| **Number** | `Value` |
+</Accordion>
+
+<Accordion title="Coupon Used" icon="receipt">
+| Type | Fields |
+|---|---|
+| **Text** | `Coupon code`, `Type`, `Coupon name`, `Parent order ID`, `Channel`, `Country`, `Currency`, `Gameball Workspace` |
+| **Number** | `Value`, `Order Qty` |
+</Accordion>
+
+<Accordion title="Reward Campaign Achieved" icon="trophy">
+| Type | Fields |
+|---|---|
+| **Text** | `Internal Name`, `Name`, `Reward`, `Coupon Type`, `Gameball Workspace` |
+| **Number** | `Equivalent Value of Rewarded points` |
+| **Date** | `Achievement Date` |
+</Accordion>
+
+<Accordion title="Points Redeemed" icon="coins">
+| Type | Fields |
+|---|---|
+| **Text** | `Reference Transaction ID`, `Branch Name`, `Merchant Name`, `Country`, `Currency`, `Gameball Workspace` |
+| **Number** | `Redeemed Points`, `Redeemed Amount` |
+</Accordion>
+
+<Accordion title="Refund Created" icon="rotate-left">
+Sent for partial refunds.
+
+| Type | Fields |
+|---|---|
+| **Text** | `Refund Type` (always `partial`), `Original Order ID`, `Country`, `Currency`, `Gameball Workspace` |
+| **Number** | `Total Refund Amount`, `Points Deducted`, `Points Returned` |
+</Accordion>
+
+<Accordion title="Order Cancelled" icon="ban">
+Sent for full refunds.
+
+| Type | Fields |
+|---|---|
+| **Text** | `Refund Type` (always `full`), `Original Order ID`, `Country`, `Currency`, `Gameball Workspace` |
+| **Number** | `Total Refund Amount`, `Points Deducted`, `Points Returned` |
+</Accordion>
+</AccordionGroup>
+
+### Limits for Extra Attributes
+
+If you send extra attributes with orders or line items, these rules decide which ones reach WebEngage:
+
+- Names that start with `we_`, or that are 50 characters or longer, are dropped.
+- Nested objects, empty lists, and lists that mix value types are dropped.
+- Each event can hold up to 25 fields per data type. Gameball's own fields are kept first, and your extra attributes are trimmed if the limit is reached.
+
+---
+
+## Using Gameball Data in WebEngage
+
+| Goal | Gameball Data to Use |
+|---|---|
+| **Remind customers before points expire** | `gb_next_expiring_points_amount` and `gb_next_expiring_points_date` |
+| **Encourage customers to reach the next tier** | `gb_level_name` and `gb_level_progress` |
+| **Follow up on unused coupons** | `Coupon Created` and `Coupon Used` events |
+| **Congratulate customers on an achievement** | `Reward Campaign Achieved` event |
+| **Promote referrals** | `gb_referral_link` |
+
+---
+
+## Important Notes
+
+<Note>
+**Event Times**: Event timestamps in WebEngage show when Gameball sent the event, not when the action happened. `Order Placed` can appear after `Points Redeemed` for the same order, so avoid journeys that depend on the order of these events.
+</Note>
+
+<Warning>
+**Customer Deletion**: This option is off by default. If you enable it, deleting a customer in Gameball also sends a GDPR erasure request to WebEngage, and the customer's WebEngage profile is permanently removed.
+</Warning>
+
+---
+
+## Common Questions
+
+<AccordionGroup>
+<Accordion title="Why is no data reaching WebEngage?">
+Check that the **License Code** and **REST API Key** match the values in **Data Platform > Integrations > REST API** in WebEngage, and that the data region matches your WebEngage dashboard address. If they are correct, contact [support@gameball.co](mailto:support@gameball.co).
+</Accordion>
+
+<Accordion title="Why are some customers missing in WebEngage?">
+If your User ID source is mobile number, customers without a valid mobile number are skipped.
+</Accordion>
+
+<Accordion title="Why is an attribute missing from a customer's profile?">
+Empty values are not sent. An email, phone number, or gender is also left out if it does not meet the conditions listed under **System Attributes**.
+</Accordion>
+</AccordionGroup>
+
+---
+
+## Related Articles
+
+<CardGroup cols={2}>
+  <Card title="MoEngage Integration" icon="bell" href="/product-documentation/apps-integrations/moengage-integration">
+    Send Gameball loyalty data to MoEngage.
+  </Card>
+  <Card title="Apps & Integrations Overview" icon="grid-2" href="/product-documentation/apps-integrations/introduction-to-apps-integrations">
+    Explore all available Gameball integrations.
+  </Card>
+</CardGroup>

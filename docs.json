@@ -414,6 +414,7 @@
                   "product-documentation/apps-integrations/postscript-integration",
                   "product-documentation/apps-integrations/recharge-integration",
                   "product-documentation/apps-integrations/segment-integration",
+                  "product-documentation/apps-integrations/webengage-integration",
                   "product-documentation/apps-integrations/zapier-integration",
                   {
                     "group": "Dynamic Link Providers",

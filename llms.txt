@@ -132,6 +132,7 @@
 - [Judge.me](https://docs.gameball.co/product-documentation/apps-integrations/judge-me-integration): Award points for product reviews via Judge.me
 - [Segment](https://docs.gameball.co/product-documentation/apps-integrations/segment-integration): Send Segment events into Gameball
 - [Omnisend](https://docs.gameball.co/product-documentation/apps-integrations/omnisend-integration): Sync loyalty data with Omnisend email/SMS
+- [WebEngage](https://docs.gameball.co/product-documentation/apps-integrations/webengage-integration): Send Gameball loyalty data and events to WebEngage
 - [Google Wallet](https://docs.gameball.co/product-documentation/apps-integrations/google-wallet-integration): Issue loyalty cards to Google Wallet
 
 ## SDK Installation (v3)
