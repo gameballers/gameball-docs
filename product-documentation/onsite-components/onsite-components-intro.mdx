@@ -1,0 +1,218 @@
+---
+title: "What Are Onsite Components?"
+description: "Discover Gameball's Onsite Components for Shopify and learn how to show points, rewards, and referrals across your store and checkout."
+---
+
+| **Platform** | **Plan** |
+|---|---|
+| Shopify | Starter, Pro & Guru |
+
+**Gameball's Onsite Components** are app blocks that bring your loyalty program into your Shopify store, outside the widget. They show customers the points they can earn, the rewards they can redeem, and their referral link at the moments that matter most: on product pages, in the cart, at checkout, and after an order is placed.
+
+{/* IMAGE PLACEHOLDER: Collage of Onsite Components on a Shopify store: product page points, cart points, checkout redemption dropdown and the thank-you page earned points block */}
+
+---
+
+## Why Use Onsite Components?
+
+<CardGroup cols={2}>
+  <Card title="Increase Average Order Value" icon="arrow-trend-up">
+    Customers who see the points they will earn on products and in the cart are more likely to add more items.
+  </Card>
+  <Card title="Reduce Cart Abandonment" icon="cart-shopping">
+    Showing earned points and available rewards at checkout gives customers a reason to complete the order.
+  </Card>
+  <Card title="Boost Reward Redemption" icon="coins">
+    Customers can redeem points and apply rewards directly at checkout, without opening the widget.
+  </Card>
+  <Card title="Grow Through Referrals" icon="share-nodes">
+    Prompt customers to share their referral link right after they place an order, when their excitement is highest.
+  </Card>
+</CardGroup>
+
+---
+
+## Types of Onsite Components
+
+Onsite Components are split into two types based on where they appear in your store:
+
+<CardGroup cols={2}>
+  <Card title="Checkout Components" icon="credit-card" href="#checkout-components">
+    Blocks added to Shopify's checkout page. Available for **Shopify Plus** merchants on the **Pro & Guru** plans.
+  </Card>
+  <Card title="General Components" icon="store" href="#general-components">
+    Blocks added to your store theme: product pages, cart, thank-you page and customer profile. Available on the **Starter, Pro & Guru** plans.
+  </Card>
+</CardGroup>
+
+| Type | Where It Appears | Shopify Plan | Gameball Plan |
+|---|---|---|---|
+| **Checkout Components** | Checkout page (Order Summary) | Shopify Plus only | Pro & Guru |
+| **General Components** | Product pages, cart, thank-you page, customer profile | Any Shopify plan | Starter, Pro & Guru |
+
+---
+
+## Checkout Components
+
+<Note>
+Checkout app blocks are available for **Shopify Plus** merchants only. This is a Shopify restriction on checkout extensions.
+</Note>
+
+<CardGroup cols={2}>
+  <Card title="Display Earned Points at Checkout" icon="star" href="/product-documentation/onsite-components/checkout-components/display-earned-points-at-checkout">
+    Show customers how many points they will earn from their current order.
+  </Card>
+  <Card title="Display Available Coupons at Checkout" icon="ticket" href="/product-documentation/onsite-components/checkout-components/display-available-coupons-at-checkout">
+    List the coupons a customer already has so they can apply one in a click.
+  </Card>
+  <Card title="Display Points Redemption Input Field at Checkout" icon="keyboard" href="/product-documentation/onsite-components/checkout-components/display-points-redemption-at-checkout">
+    Let customers enter the number of points they want to redeem for a discount.
+  </Card>
+  <Card title="Display Redemption Options at Checkout (Drop-menu)" icon="list" href="/product-documentation/onsite-components/checkout-components/display-redemption-options-at-checkout">
+    Let customers pick a reward from your redemption options and apply it to the order.
+  </Card>
+  <Card title="Automatically Add Lifetime Tier Rewards at Checkout" icon="crown" href="/product-documentation/onsite-components/checkout-components/automatically-add-tier-rewards-at-checkout">
+    Apply your VIP customers' tier benefits to their order automatically.
+  </Card>
+</CardGroup>
+
+---
+
+## General Components
+
+<CardGroup cols={2}>
+  <Card title="Display Potential Points on Product Pages" icon="tag" href="/product-documentation/onsite-components/general-components/display-potential-points-on-product-pages">
+    Show the points a customer can earn for each product, right on the product page.
+  </Card>
+  <Card title="Display Potential Points Earned in the Cart" icon="cart-shopping" href="/product-documentation/onsite-components/general-components/display-potential-points-in-cart">
+    Show the points a customer will earn for the items in their cart.
+  </Card>
+  <Card title="Display Earn Points After Checkout" icon="circle-check" href="/product-documentation/onsite-components/general-components/display-earn-points-after-checkout">
+    Show earned points on the thank-you page, with a link to ways to redeem.
+  </Card>
+  <Card title="Display Referral Link After Checkout" icon="share-nodes" href="/product-documentation/onsite-components/general-components/display-referral-link-after-checkout">
+    Show the customer's referral link and reward on the thank-you page.
+  </Card>
+  <Card title="Embed Points in Customer Profile" icon="user" href="/product-documentation/onsite-components/general-components/embed-points-in-customer-profile">
+    Show the customer's points balance inside their store account.
+  </Card>
+</CardGroup>
+
+---
+
+## Before You Start
+
+Every Onsite Component needs the following:
+
+<Steps>
+  <Step title="Use a Theme That Supports App Blocks">
+    Your Shopify theme must support app blocks. Without this, Gameball blocks don't appear in the theme editor. [Learn more](https://help.shopify.com/en/manual/online-store/themes/theme-structure/extend/apps)
+  </Step>
+  <Step title="Enable the Gameball Embed Block">
+    In your Shopify admin, open the **Theme Editor**, select **App Embeds** from the left menu, search for "Gameball", and toggle it on.
+
+    <Frame>
+      <img src="/images/product-docs/onsite-components/enable-gameball-embed-block.gif" alt="Enable Gameball embed block" />
+    </Frame>
+  </Step>
+  <Step title="Activate the Gameball Program">
+    In the Gameball dashboard, make sure the toggle at the top right is on.
+
+    <Frame>
+      <img src="/images/product-docs/onsite-components/activate-gameball-program.png" alt="Activate Gameball program" />
+    </Frame>
+  </Step>
+  <Step title="Activate the Related Program">
+    Each component depends on the program it displays. If that program is off, the block hides.
+
+    | Component | Program to Activate |
+    |---|---|
+    | Earned points at checkout, potential points on product pages and in the cart, earn points after checkout | **Earn Points** |
+    | Redemption options at checkout (drop-menu) | **Redeem Points**, with at least one redemption option |
+    | Points redemption input field at checkout | **Flexible Redemption Option** |
+    | Referral link after checkout | **Referrals** |
+  </Step>
+</Steps>
+
+---
+
+## How to Add an Onsite Component
+
+All components are added the same way, through Shopify's theme editor:
+
+<Steps>
+  <Step title="Navigate to Onsite">
+    In the Gameball dashboard, go to **Onsite** and click **Customize**.
+
+    <Frame>
+      <img src="/images/product-docs/onsite-components/checkout-earned-points-customize.png" alt="Navigate to Onsite and click Customize" />
+    </Frame>
+  </Step>
+  <Step title="Open the Theme Editor">
+    You are redirected to Shopify's theme editor. If you see an error, review the prerequisites above.
+  </Step>
+  <Step title="Add the App Block">
+    Go to the page where the block belongs (for example, **Checkout**, **Product**, or **Cart**), click **Add App Block > Apps** or **Add section > Apps**, and search for the block's name.
+  </Step>
+  <Step title="Save">
+    Select the block, adjust its position, and click **Save**.
+  </Step>
+</Steps>
+
+<Tip>
+Each component's article lists the exact block name to search for and where to place it.
+</Tip>
+
+---
+
+## Customize the Content and Style
+
+<AccordionGroup>
+  <Accordion title="Content & Translation" icon="language">
+    In the Gameball dashboard, go to **Widget > Content**. In the **Onsite** tab, edit the text of each block and translate it for each language your store supports.
+
+    <Frame>
+      <img src="/images/product-docs/onsite-components/onsite-content-translation.png" alt="Onsite content and translation settings" />
+    </Frame>
+  </Accordion>
+  <Accordion title="Style" icon="palette">
+    For **General Components**, select the block in the Shopify theme editor and change its icon, text, colors, and styles from the right sidebar.
+
+    **Checkout Components** have no style options. You can only change their position by dragging them to a new spot on the checkout page.
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Common Questions
+
+<AccordionGroup>
+  <Accordion title="Why don't I see the checkout blocks in the theme editor?">
+    Checkout app blocks are available for **Shopify Plus** merchants only. If you are on Shopify Plus, make sure your Gameball plan is Pro or Guru and that the Gameball embed block is enabled.
+  </Accordion>
+  <Accordion title="Why is a block not showing on my store?">
+    A block hides automatically when the Gameball program or the related program is off, when the customer is excluded from the loyalty program, when there is nothing to show (for example, 0 points), or when your plan doesn't include the component. See the **Important Notes** section of each component's article for its full list.
+  </Accordion>
+  <Accordion title="Do the components work for guest customers?">
+    Yes. Most components show a guest version that encourages the customer to log in or sign up to collect their points. Each component's article shows the guest and logged-in views.
+  </Accordion>
+  <Accordion title="What happens if I downgrade my plan?">
+    Components that your new plan doesn't include hide automatically.
+  </Accordion>
+  <Accordion title='What should I do if I clicked Customize and saw "There is a problem loading the page"?'>
+    Review the prerequisites and make sure all of them are met. If the issue continues, contact [support@gameball.co](mailto:support@gameball.co).
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Related Articles
+
+<CardGroup cols={2}>
+  <Card title="Launch and Configure the Earn Program" icon="coins" href="/product-documentation/programs/loyalty-points-earn/launch-and-configure-your-earn-pointing-system">
+    Set up how customers earn the points that Onsite Components display.
+  </Card>
+  <Card title="Introduction to the Customer Widget" icon="window-maximize" href="/product-documentation/customer-widget/introduction-to-customer-widget">
+    Learn about the widget that the onsite blocks link to.
+  </Card>
+</CardGroup>

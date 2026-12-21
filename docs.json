@@ -322,6 +322,7 @@
               {
                 "group": "Onsite Components",
                 "pages": [
+                  "product-documentation/onsite-components/onsite-components-intro",
                   {
                     "group": "Checkout Components",
                     "pages": [

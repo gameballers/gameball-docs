@@ -90,6 +90,7 @@
 
 ## Onsite Components
 
+- [Onsite Components Overview](https://docs.gameball.co/product-documentation/onsite-components/onsite-components-intro): Types of Shopify onsite blocks (checkout and general) and how to add them
 - [Points at Checkout](https://docs.gameball.co/product-documentation/onsite-components/checkout-components/display-earned-points-at-checkout): Show points earned from current order at checkout
 - [Redemption at Checkout](https://docs.gameball.co/product-documentation/onsite-components/checkout-components/display-points-redemption-at-checkout): Let customers redeem points at checkout
 - [Available Coupons at Checkout](https://docs.gameball.co/product-documentation/onsite-components/checkout-components/display-available-coupons-at-checkout): Surface redeemable coupons in the checkout flow
