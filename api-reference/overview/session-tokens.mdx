@@ -54,24 +54,33 @@ Recommended claims payload:
 
 ### Signing:
 - **Algorithm**: HS256 (HMAC SHA-256)
-- **Key**: the token key bytes built from your SecretKey (see below)
+- **Key**: your Gameball SecretKey
 
 ### Encryption:
 - **Key management algorithm**: A256KW
 - **Content encryption algorithm**: A256CBC-HS512
-- **Key**: the same token key bytes (symmetric key)
+- **Key**: same SecretKey (symmetric key)
 
-### Token key bytes:
+### Key length:
 
-A256KW needs a key of exactly **32 bytes**. Build the token key from your SecretKey like this:
+<Warning>
+To safely use the A256 algorithms, your SecretKey must effectively be at least **256 bits (32 bytes)**. If your current key is shorter:
+- Rotate to a stronger SecretKey; or
+- Derive a 256-bit key from it using a KDF (e.g. HKDF/PBKDF2) and use that derived key for tokens.
+</Warning>
 
-1. Take the UTF-8 bytes of your SecretKey.
-2. If they are exactly 32 bytes, use them as they are.
-3. Otherwise, use the SHA-256 hash of those bytes (always 32 bytes). Use plain SHA-256, with no extra key or salt.
+### SecretKey formats:
 
-<Note>
-**New SecretKey format.** SecretKeys generated or rotated from the Gameball Dashboard now start with `gb_sk_` and are longer than 32 bytes, so step 3 applies to them. SecretKeys in the older 32-character format are exactly 32 bytes, so they are used as they are and nothing changes for them. When you rotate to a `gb_sk_` key, make sure your token code applies step 3; the reference implementations below already do.
-</Note>
+Not every SecretKey is in the same format, and the key you sign and encrypt with depends on which one you use.
+
+<Tabs>
+  <Tab title="Current SecretKey (32 characters)">
+    Use the UTF-8 bytes of your SecretKey directly as the key for signing and encryption, exactly as the reference implementations below do. Nothing changes for this format, and you can keep using it.
+  </Tab>
+  <Tab title="New SecretKey (starts with gb_sk_)">
+    SecretKeys added or rotated from the Gameball Dashboard now start with `gb_sk_` and are longer than 32 bytes. A256KW needs a key of exactly 32 bytes, so use the **SHA-256 hash** of the SecretKey's UTF-8 bytes as the key for both signing and encryption. Use plain SHA-256, with no extra key or salt. See [3.4 Using a new gb_sk_ SecretKey](#3-4-using-a-new-gb_sk_-secretkey).
+  </Tab>
+</Tabs>
 
 ---
 
@@ -86,7 +95,6 @@ using System;
 using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using System.Security.Cryptography;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
 
@@ -122,7 +130,7 @@ public static class GameballTokenHelper
         DateTime? expiration,
         IDictionary<string, object> claims)
     {
-        var securityKey = new SymmetricSecurityKey(TokenKeyBytes(secretKey));
+        var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey));
 
         var signingCredentials = new SigningCredentials(
             securityKey,
@@ -147,12 +155,6 @@ public static class GameballTokenHelper
 
         return token.RawData;
     }
-
-    private static byte[] TokenKeyBytes(string secretKey)
-    {
-        var keyBytes = Encoding.UTF8.GetBytes(secretKey);
-        return keyBytes.Length == 32 ? keyBytes : SHA256.HashData(keyBytes);
-    }
 }
 ```
 
@@ -164,16 +166,8 @@ You drop `GenerateCustomerSessionToken` into your auth layer and call it wheneve
 
 ```typescript
 import { SignJWT, CompactEncrypt } from 'jose';
-import { createHash } from 'crypto';
 
 const encoder = new TextEncoder();
-
-function tokenKeyBytes(secretKey: string): Uint8Array {
-  const keyBytes = encoder.encode(secretKey);
-  return keyBytes.length === 32
-    ? keyBytes
-    : new Uint8Array(createHash('sha256').update(keyBytes).digest());
-}
 
 export async function generateGameballSessionToken(options: {
   secretKey: string;
@@ -184,7 +178,7 @@ export async function generateGameballSessionToken(options: {
 }): Promise<string> {
   const { secretKey, customerId, email, mobile, expiresInSeconds } = options;
 
-  const keyBytes = tokenKeyBytes(secretKey);
+  const keyBytes = encoder.encode(secretKey);
   const now = Math.floor(Date.now() / 1000);
   const exp = now + expiresInSeconds;
 
@@ -225,14 +219,10 @@ You integrate `generateGameballSessionToken` into your login/session logic on th
 from datetime import datetime, timedelta, timezone
 from jwcrypto import jwt, jwk
 import base64
-import hashlib
 
 def _build_symmetric_key(secret_key: str) -> jwk.JWK:
-    key_bytes = secret_key.encode("utf-8")
-    if len(key_bytes) != 32:
-        key_bytes = hashlib.sha256(key_bytes).digest()
-    # JWK 'k' must be base64url-encoded bytes
-    k = base64.urlsafe_b64encode(key_bytes).rstrip(b"=")
+    # JWK 'k' must be base64url-encoded bytes, so we encode the secret key
+    k = base64.urlsafe_b64encode(secret_key.encode("utf-8")).rstrip(b"=")
     return jwk.JWK(kty='oct', k=k.decode('ascii'))
 
 def generate_gameball_session_token(
@@ -277,6 +267,48 @@ def generate_gameball_session_token(
 <Tip>
 Again: you call `generate_gameball_session_token` where you handle login/session on the backend.
 </Tip>
+
+### 3.4 Using a new gb_sk_ SecretKey
+
+The samples above use a current 32-character SecretKey. For a new SecretKey that starts with `gb_sk_`, change only how the key bytes are built: use the SHA-256 hash of the SecretKey instead of the SecretKey itself. Everything else stays the same.
+
+If you move to the new SecretKey gradually, choose by prefix: hash the SecretKey when it starts with `gb_sk_`, and use it as it is otherwise.
+
+<Tabs>
+  <Tab title="C# (.NET)">
+    ```csharp
+    using System.Security.Cryptography;
+
+    // Replaces: new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey))
+    byte[] keyBytes = secretKey.StartsWith("gb_sk_")
+        ? SHA256.HashData(Encoding.UTF8.GetBytes(secretKey))
+        : Encoding.UTF8.GetBytes(secretKey);
+    var securityKey = new SymmetricSecurityKey(keyBytes);
+    ```
+  </Tab>
+  <Tab title="Node.js / TypeScript">
+    ```typescript
+    import { createHash } from 'crypto';
+
+    // Replaces: const keyBytes = encoder.encode(secretKey);
+    const keyBytes = secretKey.startsWith('gb_sk_')
+      ? new Uint8Array(createHash('sha256').update(secretKey, 'utf8').digest())
+      : encoder.encode(secretKey);
+    ```
+  </Tab>
+  <Tab title="Python">
+    ```python
+    import hashlib
+
+    def _build_symmetric_key(secret_key: str) -> jwk.JWK:
+        key_bytes = secret_key.encode("utf-8")
+        if secret_key.startswith("gb_sk_"):
+            key_bytes = hashlib.sha256(key_bytes).digest()
+        k = base64.urlsafe_b64encode(key_bytes).rstrip(b"=")
+        return jwk.JWK(kty='oct', k=k.decode('ascii'))
+    ```
+  </Tab>
+</Tabs>
 
 ---
 
@@ -461,7 +493,7 @@ You should assume that tokens might be:
 - [ ] Token is generated only on the backend.
 - [ ] Token uses `customerId`, matches `playerUniqueId`.
 - [ ] Token includes an `exp` that matches your app session.
-- [ ] Token signed (HS256) and encrypted (A256KW + A256CBC-HS512) with the token key bytes from your SecretKey (SHA-256 for `gb_sk_` keys).
+- [ ] Token signed (HS256) and encrypted (A256KW + A256CBC-HS512) with your SecretKey (its SHA-256 hash for a new `gb_sk_` SecretKey).
 - [ ] No SecretKey is ever exposed in JS/mobile.
 - [ ] Web and mobile flows generate/refresh/drop tokens at:
   - [ ] Login
