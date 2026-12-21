@@ -64,9 +64,7 @@ Recommended claims payload:
 ### Key length:
 
 <Warning>
-To safely use the A256 algorithms, your SecretKey must effectively be at least **256 bits (32 bytes)**. If your current key is shorter:
-- Rotate to a stronger SecretKey; or
-- Derive a 256-bit key from it using a KDF (e.g. HKDF/PBKDF2) and use that derived key for tokens.
+A256KW needs a key of exactly 32 bytes. A current 32-character SecretKey is used as it is. A new SecretKey that starts with `gb_sk_` is longer, so hash it with SHA-256 first (see SecretKey formats below). Don't derive the key any other way, for example with HKDF or PBKDF2: Gameball won't be able to read the token.
 </Warning>
 
 ### SecretKey formats:
