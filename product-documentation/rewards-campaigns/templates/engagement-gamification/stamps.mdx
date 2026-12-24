@@ -208,6 +208,12 @@ Make the stamps card look like part of your store. Available on Shopify and Sall
 
 When the campaign has an end date, the card shows a live countdown in days and hours under the stamps. Existing Stamps campaigns keep their look, except the end date now shows as this countdown.
 
+The countdown has its own optional text. Set it in the **Countdown** card in **Customize design**.
+
+<Frame>
+![Countdown card with its own optional text for the campaign end date](/images/product-docs/product-releases/CL26.12.08/NGT-78-end-date-countdown.png)
+</Frame>
+
 ### Stamps Progress on the Widget Home
 
 Show each customer's progress on the widget home, so they see how close they are to the reward without opening the campaign. Choose one of three styles: a stamps card, a progress track or an image banner.
@@ -278,21 +284,49 @@ Editing a live campaign should be done with care to ensure a smooth experience f
 
 ## Completion Window
 
-Give each customer a fixed number of days to collect all their stamps once they start. The clock starts at their first stamp — independent of the campaign's start and end dates. Available on Pro and Guru plans.
+Give each customer a fixed number of days to collect all their stamps once they start. The clock starts at their first stamp, independent of the campaign's start and end dates. Available on Pro and Guru plans, and on request for Self-Serve.
 
-Enable it in the campaign setup and set the duration in days. Once active:
+Enable it in the campaign setup and set the duration in days. Then set what the stamps card shows in the **Completion window** card in **Customize design**. Each text is editable per language.
 
-- The stamps card shows **"X days to complete…"** before the customer starts.
-- In progress, it shows **"Y / X days left…"**
-- An optional **"Campaign ends in X days"** timer is also available.
+### Text for Each Customer State
 
-All three strings are editable per language in the **Customize Design** step. You can change the wording, but the timer displays themselves cannot be hidden or removed — once the Completion Window is enabled, both the per-customer countdown and the optional campaign-end countdown will appear on the stamps card.
+Show a different text for each state:
+
+- **Before the customer starts**, for example "X days to complete..."
+- **While the customer collects**, for example "Y / X days left..."
+- **Once their time is up**, for example "Time's up. You didn't finish in time."
+
+### Live Timer
+
+While a customer collects, you can swap the text for a live timer that counts down to their own deadline. Choose one of three styles.
+
+<Frame>
+![Completion window card with a text for each customer state and a live timer option](/images/product-docs/product-releases/CL26.12.08/NGT-78-completion-window-timer.png)
+</Frame>
+
+{/* TODO: confirm the names of the three timer styles */}
+
+The timer and the campaign end date countdown each have their own optional text. The end date countdown is set in the **Countdown** card. [Learn more](#countdown)
 
 <Note>
-If a customer's window expires before they collect all stamps, their progress is cleared and the card shows "Time's up. You didn't finish in time." If repeatability allows, they can restart.
+If a customer's window expires before they collect all stamps, their progress is cleared and the card shows the text you set for when their time is up. If repeatability allows, they can restart.
 
-Changing the window duration only affects attempts that start after you save — existing in-progress attempts keep their original window.
+Changing the window duration only affects attempts that start after you save. Existing in-progress attempts keep their original window.
 </Note>
+
+### Let Customers Finish Their Full Window
+
+By default, customers stop collecting stamps when the campaign ends. Turn on **Let customers who already started finish their full window**, under the completion window, and customers who started before the campaign end date can keep collecting stamps until their own window ends.
+
+For example, with a 14-day window and a campaign that ends on January 31, a customer who gets their first stamp on January 27 has until February 10.
+
+<Frame>
+![Completion window setting that lets customers who already started finish their full window](/images/product-docs/product-releases/CL26.12.08/NGT-79-full-completion-window-annotated.png)
+</Frame>
+
+- The setting is off by default.
+- New customers can't join after the campaign end date.
+- A customer can collect stamps in your other Stamps campaigns at the same time.
 
 ---
 
