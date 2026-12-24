@@ -105,6 +105,22 @@ This template uses the standard reward campaign setup. See the [Generic Setup Gu
   ![Quiz timer setting](/images/product-docs/rewards-campaigns/templates/engagement-gamification/quiz-timer.png)
 </Frame>
 
+**Rewards**
+
+A quiz can hold one reward or several. A quiz with one reward works as it always has.
+
+When you add several rewards, a customer who answers every question correctly wins one of them, drawn by chance, and taps a **surprise box** to see what they got.
+
+- Set the **chance** of each reward. Adding or deleting a reward splits the chances evenly again, so check them before you set the campaign live.
+- Under **Cost per win**, set a total budget and what each reward costs you. The draw only picks rewards your remaining budget can cover.
+
+<Frame>
+  ![Quiz with several rewards, each with its own chance](/images/product-docs/product-releases/CL26.12.08/NGT-60-quiz-rewards-chances.png)
+</Frame>
+
+{/* TODO: confirm the maximum number of rewards a quiz can hold, and that chances must add up to 100% */}
+{/* TODO: confirm what a customer sees when no reward fits the remaining budget */}
+
 ---
 
 ## How It Works for Customers
@@ -114,7 +130,10 @@ This template uses the standard reward campaign setup. See the [Generic Setup Gu
     Customers are presented with a set of questions.
   </Step>
   <Step title="All Correct to Win">
-    Customers will earn the reward only if they answer all questions correctly.
+    Customers will earn the reward only if they answer all questions correctly. In a quiz with several rewards, they win one of them, drawn by chance based on the chance you set for each reward.
+  </Step>
+  <Step title="Open the Surprise Box">
+    In a quiz with several rewards, customers tap a surprise box to reveal the reward they won.
   </Step>
   <Step title="No Luck Screen">
     Getting 0 answers right is always considered failure, and the customer will receive the "No Luck" widget screen. Customer must answer **All** questions right for them to win.
@@ -125,7 +144,7 @@ This template uses the standard reward campaign setup. See the [Generic Setup Gu
 </Steps>
 
 <Note>
-The quiz reward is all-or-nothing. Customers must answer **all** questions correctly to earn the reward — there is no partial reward for getting some questions right, and no consolation reward for incorrect answers. Conditional payouts (e.g., different rewards based on correctness) are not supported.
+The quiz reward is all-or-nothing. Customers must answer **all** questions correctly to earn the reward — there is no partial reward for getting some questions right, and no consolation reward for incorrect answers. Conditional payouts (e.g., different rewards based on correctness) are not supported. With several rewards, the chance of each reward decides which one a winner gets, not how many answers they got right.
 </Note>
 
 ## Customization
@@ -139,6 +158,7 @@ You can fully customize each stage of the campaign through dedicated tabs repres
 - **Questions Screen**
 - **Success Screen**
 - **No Luck Screen**
+- **Surprise Box**
 
 For each screen, you can tailor the following elements:
 
@@ -146,6 +166,16 @@ For each screen, you can tailor the following elements:
 - **Content**: Edit the headlines, descriptions, and call-to-action messages to match your tone and messaging.
 
 This allows you to create a fully branded, on-theme experience that aligns with your business identity.
+
+**Surprise Box**
+
+Open the new **Surprise Box** tab in **Customize design** to write the surprise box texts in each campaign language. Check them in the preview before you set the campaign live.
+
+<Frame>
+  ![Surprise Box tab with the box texts and a preview of the box](/images/product-docs/product-releases/CL26.12.08/NGT-60-surprise-box-tab.png)
+</Frame>
+
+{/* TODO: confirm whether the Surprise Box tab shows for quizzes with a single reward */}
 
 <Frame>
   ![Quiz customization screens](/images/product-docs/rewards-campaigns/templates/engagement-gamification/quiz-customization-1.png)
@@ -197,6 +227,9 @@ If a customer no longer belongs to the game's target segment, the game is automa
 ## Related Articles
 
 <CardGroup cols={2}>
+  <Card title="Calendar campaign" icon="calendar" href="/product-documentation/rewards-campaigns/templates/engagement-gamification/calendar-campaign">
+    Give a quiz day its own rewards and surprise box texts.
+  </Card>
   <Card title="Set up a reward campaign" icon="flag" href="/product-documentation/rewards-campaigns/start-from-scratch/setup-reward-campaign">
     Step-by-step guide to configuring any reward campaign.
   </Card>
