@@ -3,6 +3,17 @@ title: "API Updates 2026"
 description: "Gameball API updates, version changes, and migration guides for 2026."
 ---
 
+<Update label="December 24 2026" description="Gift card rules hidden on a low wallet" tags={["API"]}>
+
+## Redemption Configurations API: Gift Cards Hidden on a Low Wallet
+
+The [Redemption Configurations API](/api-reference/configurations/reward-configurations/redemption-settings) no longer returns gift card rules while their supplier's Partner Rewards wallet is empty or below its low-balance level, so customers never pick a card that can't be issued. The rules are returned again once the wallet is topped up.
+
+* By default, the low-balance level is 20% of the wallet balance after the last top-up
+* A low wallet for one supplier doesn't hide another supplier's gift cards
+
+</Update>
+
 <Update label="November 19 2026" description="Faster Leaderboard API" tags={["API"]}>
 
 ## Leaderboard API: Millisecond Rankings and Net Totals
