@@ -3957,7 +3957,7 @@
     },
     "/api/v4.0/integrations/configurations/redemption": {
       "get": {
-        "description": "This API retrieves the configurations and rules associated with how customers can redeem points for discounts, coupons, or other rewards.",
+        "description": "This API retrieves the configurations and rules associated with how customers can redeem points for discounts, coupons, or other rewards. Gift card rules are left out of the response while their supplier's Partner Rewards wallet is empty or below its low-balance level, and are returned again once the wallet is topped up.",
         "security": [{ "apiKey": [] }],
         "parameters": [
           {

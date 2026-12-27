@@ -224,7 +224,8 @@ Merit Incentives is a Gameball Partner Rewards partner, so your customers can sp
 
 The face value is held when a customer redeems and charged only once the card is issued.
 
-{/* TODO: confirm how a merchant tops up the Partner Rewards wallet and where the wallet balance shows in the dashboard. */}
+To see your wallet balance, open the Merit Incentives app in **Apps**. [Learn more](#check-your-merit-wallet-in-apps). To top up the wallet, ask your Gameball account manager.
+
 {/* TODO: confirm the Shopify, Salla and non-platform availability for gift cards. The release says All plans. */}
 
 <Steps>
@@ -279,6 +280,39 @@ Customers find their gift cards in the **Coupons** tab. Each card shows a status
 <Frame>
 ![Widget Coupons tab showing gift cards with Preparing, ready to open and Failed statuses](/images/product-docs/product-releases/CL26.11.13/P-COR-30-gift-cards-widget-2.png)
 </Frame>
+
+### When Gift Cards Are Hidden
+
+Customers never pick a gift card that can't be issued. When a supplier's Partner Rewards wallet is empty or falls below its low-balance level, that supplier's gift cards are hidden, both as redemption options and as gift card rewards. This applies in the widget and in the redemption options your mobile app or headless storefront reads through the [Redemption Configurations API](/api-reference/configurations/reward-configurations/redemption-settings).
+
+- By default, the low-balance level is 20% of the wallet balance after your last top-up. For example, after topping up to SAR 10,000, gift cards are hidden once the balance falls below SAR 2,000.
+- The gift cards come back on their own once the wallet is topped up.
+- Each supplier has its own wallet. A low wallet for one supplier doesn't hide another supplier's cards.
+
+{/* TODO: confirm whether the 20% low-balance level can be changed, and by whom. The release only gives the default. */}
+
+<Note>
+Hiding gift cards on a low wallet is available on request for Shopify and Salla, and on the Growth and Enterprise plans for non-platform clients.
+</Note>
+
+{/* TODO: confirm the plan availability above. It comes from the release, while the gift card section's earlier TODO says All plans. */}
+
+### Check Your Merit Wallet in Apps
+
+Once Gameball turns on your Merit wallet, the **Merit Incentives** app in **Apps** shows as connected, with no key to enter. Open it to see your wallet:
+
+- **Balances:** Spendable, Available, Reserved and Total topped up.
+- **Wallet activity:** the last 10 wallet activities with their type, amount, balance after, date and description, newest first.
+
+{/* TODO: confirm what Spendable, Available, Reserved and Total topped up each mean. The release names them without defining them. */}
+
+{/* IMAGE PLACEHOLDER: Screenshot of the Merit Incentives app in Apps showing the wallet balances and the wallet activity list */}
+
+When the wallet is empty or running low, a banner in the app tells you to ask your Gameball account manager to top it up.
+
+<Note>
+The Merit wallet in Apps is available on request for Shopify and Salla, and on the Growth and Enterprise plans for non-platform clients.
+</Note>
 
 ---
 
