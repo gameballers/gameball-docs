@@ -59,7 +59,7 @@ Make sure you have configured the following:
 </Step>
 
 <Step title="Apply the Coupon Code">
-  A discount code can be used by selecting the available coupon and copying the code to paste it during the checkout process, or by clicking **Apply Coupon**.
+  A discount code can be used by selecting the available coupon and copying the code to paste it during the checkout process, or by clicking **Apply Coupon**. Apply Coupon puts the discount on the customer's Shopify cart right away, so they see the lower total in the cart before checkout. Any codes already on the cart stay applied.
 
   <Frame>
     <img src="/images/product-docs/guides-strategies-faqs/apply-coupon-widget.png" alt="Apply Coupon in Widget" />
@@ -81,7 +81,15 @@ Make sure you have configured the following:
 </Step>
 </Steps>
 
-<Note>By clicking **Apply Coupon**, the customer will automatically find the coupon applied during checkout and will not need to paste the code themselves. To manage these discount codes, admins can navigate to the "Discounts" section in the Shopify Admin dashboard, where all generated coupons are stored for review and management.</Note>
+<Note>By clicking **Apply Coupon**, the discount shows in the customer's cart straight away and stays applied at checkout, so they don't need to paste the code themselves. To manage these discount codes, admins can navigate to the "Discounts" section in the Shopify Admin dashboard, where all generated coupons are stored for review and management.</Note>
+
+---
+
+## Important Notes
+
+* On the cart page, the page reloads after the coupon is applied so the discount line appears. There's nothing for you to set up.
+* Themes with a cart drawer show the discount on the next page load. Theme developers can refresh the drawer right away by listening for the `gameball:cart-discount-applied` event (the applied code is in `event.detail.code`).
+* If the cart can't be updated, the code still applies at checkout as before.
 
 ---
 
