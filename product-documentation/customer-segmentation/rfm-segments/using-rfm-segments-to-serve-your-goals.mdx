@@ -17,25 +17,42 @@ This article guides you through how to use RFM segments effectively to support y
 
 ---
 
-## How to Know More Details About RFM Segments
+## Open the RFM Segments Page
 
-On the **RFM Segments** page, hover over any segment to view key details, including:
-
-- Segment description
-- Last order date
-- Number of orders
-- Average amount spent
+Navigate to **Customers** > **Segments**, then click the **RFM Segments** tab. It sits next to **Custom Segments**.
 
 <Frame>
-  <img src="/images/product-docs/customer-segmentation/rfm-segments/rfm-segment-details-hover.png" alt="RFM segment details on hover" />
+![RFM Segments page showing seven customer groups in three bands, the At Risk group panel with Get Ideas, and the docked Ask Gameball panel](/images/product-docs/product-releases/CL26.12.14/CRM-105-rfm-segments.png)
 </Frame>
+
+The page draws your customers as a crowd in seven groups, split into three bands. Each group shows its customer count.
+
+| Band | Groups |
+|---|---|
+| **Buying** | New, Loyal, Best Buyers |
+| **Slipping** | Slowing Down, At Risk |
+| **Gone quiet** | Win Back, Lost |
+
+<Note>
+The dashboard now uses shorter group names. **New**, **Loyal**, **Best Buyers**, **Slowing Down**, **At Risk**, **Win Back**, and **Lost** correspond to **New Customers**, **Loyal**, **Best Buyers**, **Promising**, **Can't Lose**, **About to Lose**, and **Lost** in the rest of this section. The calculation has not changed.
+</Note>
+
+---
+
+## How to Know More Details About an RFM Group
+
+Click any group to open its panel under the crowd. The panel shows:
+
+- The group's description
+- **Last order**, **Orders count**, **Average spent**, and **Share of spend**
+- **Messages sent to them**: the emails, push notifications, and web messages you sent to the group, per channel
 
 <Warning>
   - Gameball does not remove outliers. Frequency and monetary scores are based on each customer's position compared with your other buyers, not on absolute amounts, so a few very large accounts can't distort everyone else's scores.
   - RFM is refreshed once a day, so customers can move between segments as time passes, even without new purchases.
 </Warning>
 
-To explore the full customer list within a specific segment, scroll down and click **View Customers** under the segment description. You will be taken to that segment's details page, where you can see all customers and apply various bulk actions.
+To explore the full customer list within a group, click **See Who They Are** in the group's panel. You will be taken to that group's details page, where you can see all customers and apply various bulk actions.
 
 <Frame>
   <img src="/images/product-docs/customer-segmentation/rfm-segments/rfm-view-customers.gif" alt="View customers in RFM segment" />
@@ -59,12 +76,6 @@ For each RFM segment, you can:
   <img src="/images/product-docs/customer-segmentation/rfm-segments/rfm-segment-actions.png" alt="RFM segment available actions" />
 </Frame>
 
-You can also view how many outbound messages were sent to customers under each segment, as well as a summary of the segment's sales.
-
-<Frame>
-  <img src="/images/product-docs/customer-segmentation/rfm-segments/rfm-segment-sales-summary.png" alt="RFM segment sales summary" />
-</Frame>
-
 ---
 
 ## Applying Retention Strategies Using RFM Segments
@@ -77,13 +88,26 @@ Gameball supports you with recommended actions and ready-made templates for each
 
 ---
 
-## Where to Find the Suggested Retention Strategies
+## Get Ideas for a Group
 
-Beside each segment on the **RFM Segments** page, click **Retention Strategy for Your Customers**. A list of suggested actions will appear — choose the action that best fits your goal.
+Select a group, then click **Get Ideas** in its panel. [Ask Gameball](/product-documentation/ask-gameball/what-is-ask-gameball) suggests what to do for that group.
+
+- The chat opens docked inside the page and stays beside it while you move between groups.
+- When you come back to the page, it reopens the same conversation.
+
+{/* TODO: confirm whether the previous "Retention Strategy for Your Customers" button and its ready-made campaign templates still exist on the redesigned page. This section assumes Get Ideas replaces them. */}
+
+---
+
+## See How the Groups Work
+
+Click **How It Works** at the top of the page to see the rule behind the groups.
 
 <Frame>
-  <img src="/images/product-docs/customer-segmentation/rfm-segments/rfm-retention-strategy.gif" alt="Retention strategy suggestions" />
+![How It Works panel showing three questions scored 1 to 4 and a map of where each group sits](/images/product-docs/product-releases/CL26.12.14/CRM-105-how-it-works.png)
 </Frame>
+
+The panel shows the three questions (recency, frequency, and spend), each scored 1 to 4, and a map of where each group sits. For the full calculation, read [How Does Gameball Calculate RFM Segments?](/product-documentation/customer-segmentation/rfm-segments/how-rfm-segments-are-calculated).
 
 ---
 

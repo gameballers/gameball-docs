@@ -139,6 +139,11 @@ With Gameball's couponing engine, you can manually create unique coupons to rewa
       - **RFM Segments:** Utilizing Recency, Frequency, and Monetary metrics.
       - **Tags:** Assign tags to filter customers.
       - **Customer Attributes:** Filter by Customer ID or Customer Email.
+      - **Gameball Counters:** Set rules on what customers have ordered, spent, and redeemed, using the same counters available in redemption options. For example, give a coupon only to customers with at least five captured orders, or to customers who have not redeemed in the last three months.
+
+    All 21 Gameball counters are available, such as **Total Captured Orders**, **Total Captured Spending**, **Avg Order Value**, and **Last Redemption Date**. You can set rules on decimal amounts and use **Between** for a range.
+
+    {/* TODO: confirm the exact dashboard label for the counters option in the audience rules and whether the plan availability table at the top of this page still applies (the release says all plans). */}
 
     <Frame>
       <img src="/images/product-docs/coupons/audience-selection.png" alt="Audience selection" />
@@ -177,9 +182,9 @@ Click the **three-dot icon** beside any coupon to access management shortcuts:
 
 | Action | Description |
 |--------|-------------|
-| **Duplicate** | Create an identical copy of an existing coupon for similar campaigns or promotions. |
+| **Duplicate** | Create an identical copy of an existing coupon for similar campaigns or promotions. This includes coupons that target specific customers. |
 | **Activate/Deactivate** | Toggle the coupon's status to control its availability. |
-| **Edit** | Update the coupon's details, including name, value, usage limits, and more. |
+| **Edit** | Update the coupon's details, including name, value, usage limits, and more. When you edit a coupon that targets specific customers, its **AND / OR** choice for the audience rules is kept. |
 | **Delete** | Permanently remove a coupon. Deleted coupons cannot be recovered. |
 
 <Frame>
